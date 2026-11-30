@@ -1,75 +1,33 @@
 <ul class="nav-wrapper">
   <div class="menu">
-    <mat-icon svgIcon="menu" (click)="isExpanded = !isExpanded"></mat-icon>
+    <mat-icon svgIcon="menu" (click)="isExpanded.update(expanded => !expanded)"></mat-icon>
   </div>
-
 
   <mat-divider></mat-divider>
 
-
   <div class="scrollable">
-    <li class="main-item-wrapper">
-      <ul class="sub-item-wrapper">
-        <li class="sub-item" (click)="onPathSelected('')">
-          <mat-icon class="icon" svgIcon="home"
-                    [ngClass]="this.currentRoute == '' ? 'selected-menu-item ' : ''"></mat-icon>
-          @if (isExpanded) {
-            <span class="menu-text">Home</span>
-          }
-        </li>
-      </ul>
-    </li>
+    <!-- Use visible order for separators so hidden sections do not leave gaps. -->
+    @for (section of visibleNavigationSections(); track section.id; let index = $index) {
+      @if (index > 0) {
+        <mat-divider></mat-divider>
+      }
 
-    <mat-divider></mat-divider>
-
-    <!-- MDI Records Menu Section -->
-    <li class="main-item-wrapper">
-      <div class="main-item">
-        @if (isExpanded) {
-          <span>MDI Records</span>
-        }
-      </div>
-      <ul class="sub-item-wrapper">
-        @for (item of MDI_RECORDS_CONFIG; track item.route) {
-          <li class="sub-item" (click)="onPathSelected(item.route)">
-            <mat-icon class="icon" svgIcon="{{item.icon}}"
-                      [ngClass]="this.currentRoute == item.route ? 'selected-menu-item ' : ''"></mat-icon>
-            @if (isExpanded) {
-              <span class="menu-text">{{ item.display }}</span>
-            }
-          </li>
-        }
-      </ul>
-    </li>
-
-    <!-- Workflow Simulator Menu Section -->
-    <mat-divider></mat-divider>
-    <li class="main-item-wrapper">
-      <ul class="sub-item-wrapper">
-        <li class="sub-item" (click)="onPathSelected('workflow-simulator')">
-          <mat-icon class="icon" svgIcon="workflow-simulator"
-                    [ngClass]="this.currentRoute == 'workflow-simulator' ? 'selected-menu-item ' : ''"></mat-icon>
-          @if (isExpanded) {
-            <span class="menu-text">Workflow Simulator</span>
-          }
-        </li>
-      </ul>
-    </li>
-    <mat-divider></mat-divider>
-
-    @if(configService.config()?.enableDashboardApiServices){
       <li class="main-item-wrapper">
-        <div class="main-item">
-          @if (isExpanded) {
-            <span>Testing Events</span>
-          }
-        </div>
+        @if (section.title && isExpanded()) {
+          <div class="main-item">
+            <span>{{ section.title }}</span>
+          </div>
+        }
+
         <ul class="sub-item-wrapper">
-          @for (item of TESTING_AND_EVENTS_CONFIG; track item.route) {
+          @for (item of section.items; track item.route) {
             <li class="sub-item" (click)="onPathSelected(item.route)">
-              <mat-icon class="icon" svgIcon="{{item.icon}}"
-                        [ngClass]="this.currentRoute == item.route ? 'selected-menu-item ' : ''"></mat-icon>
-              @if (isExpanded) {
+              <mat-icon
+                class="icon"
+                [svgIcon]="item.icon"
+                [class.selected-menu-item]="currentRoute() === item.route">
+              </mat-icon>
+              @if (isExpanded()) {
                 <span class="menu-text">{{ item.display }}</span>
               }
             </li>
@@ -79,4 +37,3 @@
     }
   </div>
 </ul>
-

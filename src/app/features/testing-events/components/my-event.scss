@@ -1,21 +1,21 @@
 @use "src/styles";
 
 /** Testing Event Container **/
-.testing-event-wrapper {
+.my-event-wrapper {
   @extend .full-screen;
   @extend .flex-col-simple;
   flex: 1;
   align-content: stretch;
   align-items: stretch;
   overflow-y: hidden;
-  > .testing-event-body {
+  > .my-event-body {
     @extend .flex-row-simple;
     flex: 1;
     scroll-behavior: smooth;
     overflow-y: hidden;
     align-content: stretch;
     align-items: stretch;
-    > .testing-event-body-menu {
+    > .my-event-body-menu {
       @extend .scrollable;
       scroll-behavior: smooth;
       overflow-y: scroll;
@@ -47,7 +47,7 @@
         }
       }
     }
-    > .testing-event-body-content {
+    > .my-event-body-content {
       @extend .scrollable;
       scroll-behavior: smooth;
       overflow-y: scroll;
@@ -193,4 +193,22 @@ mat-expansion-panel-body {
   >.message {
     font-size: large;
   }
+}
+
+.workflow-simulator-link {
+  display: inline-block;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  cursor: pointer;
+}
+
+.workflow-simulator-link:hover {
+  text-decoration-thickness: 2px;
+}
+
+.workflow-simulator-link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+  border-radius: 2px;
 }

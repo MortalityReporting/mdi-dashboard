@@ -1,19 +1,19 @@
 @if (auth.isAuthenticated$ | async) {
-  <div class="testing-event-wrapper">
+  <div class="my-event-wrapper">
     @if (showRoot) {
-      <div class="testing-event-body padding-md">
+      <div class="my-event-body padding-md">
         <!-- Menu -->
-        <div class="testing-event-body-menu" [style.width]="registrations().length == 0  ? '10em' : ''">
+        <div class="my-event-body-menu" [style.width]="registrations().length == 0  ? '10em' : ''">
           <div class="menu-items">
             <div class="item" (click)="selectEvent(-2)"
-                 [style.border-color]="currentIndex == -2 ? appConfiguration.modules['testingEvents'].color: ''">
+                 [style.border-color]="currentIndex == -2 ? appConfiguration.modules['myEvents'].color: ''">
               <span class="margin-left-xs">Instructions</span>
             </div>
             <mat-divider></mat-divider>
             @for (registration of registrations(); track registration; let index = $index) {
               <div class="item"
                    (click)="selectEvent(index)"
-                   [style.border-color]="currentIndex == index ? appConfiguration.modules['testingEvents'].color:''">
+                   [style.border-color]="currentIndex == index ? appConfiguration.modules['myEvents'].color:''">
                 <span class="margin-left-xs">{{ getTitle(registration) }}</span>
               </div>
             } @empty {
@@ -27,16 +27,16 @@
         <!-- Content -->
         <!-- If Event Registration Set -->
         @if (currentRegistration) {
-          <testing-event-registered-module
+          <my-event-registered-module
             [userId]="userFhirId"
             (itemSelected)="loadTestContainer($event)"
-            class="testing-event-body-content">
-          </testing-event-registered-module>
+            class="my-event-body-content">
+          </my-event-registered-module>
         }
         <!-- If No Event Registration Set and show.home is true -->
         @if (!currentRegistration) {
-          <div class="testing-event-body-content">
-            <div class="register-header" [style.border-block-color]="appConfiguration.modules['testingEvents'].color">
+          <div class="my-event-body-content">
+            <div class="register-header" [style.border-block-color]="appConfiguration.modules['myEvents'].color">
               Instructions
             </div>
             <div>
@@ -51,44 +51,44 @@
         }
       </div>
     } @else {
-      <div class="testing-event-wrapper">
-        <div class="testing-event-body flush">
-          <testing-event-test-container
+      <div class="my-event-wrapper">
+        <div class="my-event-body flush">
+          <my-event-test-container
             class="full-screen"
             [userId]="userFhirId"
             [registrationDisplayItem]="currentItem"
             (updateStatus)="updateStatus($event)"
             (exitTest)="exitTest()"
           >
-          </testing-event-test-container>
+          </my-event-test-container>
         </div>
       </div>
     }
   </div>
 } @else {
-  <div class="testing-event-wrapper">
-    <div class="testing-event-body">
-      <div class="testing-event-body-content">
+  <div class="my-event-wrapper">
+    <div class="my-event-body">
+      <div class="my-event-body-content margin-left-sm">
         @if(configService.config()?.enableDashboardApiServices){
-        <button mat-raised-button
-                [style.background-color]="headerConfig.backgroundColor"
-                (click)="auth.loginWithRedirect({appState: {target: '/workflow-simulator'}})"
-                class="login-button"
-                [style.color]="'white'">
-          <mat-icon>login</mat-icon>
-          Sign In
-        </button>
-        Sign in to manage testing event modules.<br>
-        <br><strong>OR</strong><br><br>
+          Sign in to register or participate in Testing Events. To use testing modules without an account, go to the
         }
         <!-- TODO: Build this dom better, this is just a placeholder -->
-        <button mat-flat-button
-                [style.background-color]="headerConfig.backgroundColor"
-                [style.color]="'white'"
-                [routerLink]="'/workflow-simulator'">
-          Load Standalone Tests
-        </button>
-        View all standalone tests.
+        <a
+          class="workflow-simulator-link"
+          [style.color]="headerConfig.backgroundColor"
+          routerLink="/workflow-simulator">
+          Workflow Simulator
+        </a>
+        <div class="margin-top-md">
+          <button mat-raised-button
+                  [style.background-color]="headerConfig.backgroundColor"
+                  (click)="auth.loginWithRedirect({appState: {target: '/workflow-simulator'}})"
+                  class="login-button"
+                  [style.color]="'white'">
+            <mat-icon>login</mat-icon>
+            Sign In
+          </button>
+        </div>
       </div>
     </div>
   </div>
