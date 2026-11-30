@@ -75,7 +75,7 @@ export class EventTableComponent {
       .subscribe(
         action => {
           if (action == 'primaryAction') {
-            this.testingEventUpdated.emit({userEventRegistrationId: userEventRegistrationId, currentItemLinkId: currentItemLinkId });
+      this.testingEventUpdated.emit({userEventRegistrationId: userEventRegistrationId, currentItemLinkId: currentItemLinkId });
           }
         }
       );

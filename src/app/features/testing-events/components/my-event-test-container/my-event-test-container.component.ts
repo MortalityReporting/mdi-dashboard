@@ -24,9 +24,9 @@ import { MatIcon } from '@angular/material/icon';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 
 @Component({
-    selector: 'testing-event-test-container',
-    templateUrl: './test-container.component.html',
-    styleUrls: ['../testing-event.scss'],
+    selector: 'my-event-test-container',
+    templateUrl: './my-event-test-container.component.html',
+    styleUrls: ['../my-event.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
       OnboardingComponent,
@@ -39,7 +39,7 @@ import { MatProgressSpinner } from '@angular/material/progress-spinner';
       MatProgressSpinner
     ]
 })
-export class TestContainerComponent {
+export class MyEventTestContainerComponent {
 
   @Output() updateStatus = new EventEmitter<UpdateAction>()
   @Output() exitTest = new EventEmitter()

@@ -1,6 +1,6 @@
 @if (registrationDisplay) {
   <div class="tests">
-    <div class="event-title" [style.border-block-color]="appConfiguration.modules['testingEvents'].color">{{ registrationDisplay.title }}</div>
+    <div class="event-title" [style.border-block-color]="appConfiguration.modules['myEvents'].color">{{ registrationDisplay.title }}</div>
     <div class="headers">
       <div class="test-name">Test Name</div>
       <div class="test-description">Description</div>
@@ -15,7 +15,7 @@
           <div class="test-status"> {{ TestStatusDictionary[item.testStatus].display }}</div>
           <div class="actions">
             <button mat-flat-button (click)="loadTestContainer(item)"
-                    [style.background-color]="appConfiguration.modules['testingEvents'].color" [style.color]="'white'">
+                    [style.background-color]="appConfiguration.modules['myEvents'].color" [style.color]="'white'">
               <mat-icon>launch</mat-icon>
               Launch
             </button>
@@ -31,5 +31,3 @@
     </div>
   </div>
 }
-
-
