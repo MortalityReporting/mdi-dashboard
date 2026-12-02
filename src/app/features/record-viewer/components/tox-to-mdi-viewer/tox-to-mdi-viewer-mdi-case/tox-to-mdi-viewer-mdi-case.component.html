@@ -1,9 +1,9 @@
 <div class="mdi-case-number-flex-wrapper">
-  <div class="mdi-case-number-label" appSetFhirExplorer [resource]="toxSummary.diagnosticReportResource">
+  <div class="mdi-case-number-label" appSetFhirExplorer [resource]="toxSummary()?.diagnosticReportResource">
     MDI Case Number:
   </div>
-  <div class="mdi-case-number-value" appSetFhirExplorer [resource]="toxSummary.diagnosticReportResource">
-    {{ toxSummary?.mdiCaseNumber || "No MDI Tracking Number Found" }}
+  <div class="mdi-case-number-value" appSetFhirExplorer [resource]="toxSummary()?.diagnosticReportResource">
+    {{ toxSummary()?.mdiCaseNumber || "No MDI Tracking Number Found" }}
   </div>
   @if(this.currentModule() == 'recordViewer'){
     <div class="mdi-case-number-open-related">

@@ -13,9 +13,9 @@
       <div class="grid-col-1">
         <record-viewer-mdi-to-edrs-viewer-content-field
           [label]="'Name'"
-          [value]="$safeNavigationMigration(cremationClearanceInfo()?.funeralHome?.name)"
+          [value]="cremationClearanceInfo()?.funeralHome?.name"
           appSetFhirExplorer
-          [resource]="$safeNavigationMigration(cremationClearanceInfo()?.resource)">
+          [resource]="cremationClearanceInfo()?.resource">
         </record-viewer-mdi-to-edrs-viewer-content-field>
       </div>
       <div class="grid-col-1" aria-hidden="true"></div>
@@ -26,9 +26,9 @@
         <div class="grid-col-1">
           <record-viewer-mdi-to-edrs-viewer-content-field
             [label]="'Address Description'"
-            [value]="$safeNavigationMigration(cremationClearanceInfo()?.funeralHome?.addressText)"
+            [value]="cremationClearanceInfo()?.funeralHome?.addressText"
             appSetFhirExplorer
-            [resource]="$safeNavigationMigration(cremationClearanceInfo()?.resource)">
+            [resource]="cremationClearanceInfo()?.resource">
           </record-viewer-mdi-to-edrs-viewer-content-field>
         </div>
         <div class="grid-col-1" aria-hidden="true"></div>
@@ -38,17 +38,17 @@
         <div class="grid-col-1">
           <record-viewer-mdi-to-edrs-viewer-content-field
             [label]="'Address Line 1'"
-            [value]="$safeNavigationMigration(cremationClearanceInfo()?.funeralHome?.address?.line1)"
+            [value]="cremationClearanceInfo()?.funeralHome?.address?.line1"
             appSetFhirExplorer
-            [resource]="$safeNavigationMigration(cremationClearanceInfo()?.resource)">
+            [resource]="cremationClearanceInfo()?.resource">
           </record-viewer-mdi-to-edrs-viewer-content-field>
         </div>
         <div class="grid-col-1">
           <record-viewer-mdi-to-edrs-viewer-content-field
             [label]="'Address Line 2'"
-            [value]="$safeNavigationMigration(cremationClearanceInfo()?.funeralHome?.address?.line2)"
+            [value]="cremationClearanceInfo()?.funeralHome?.address?.line2"
             appSetFhirExplorer
-            [resource]="$safeNavigationMigration(cremationClearanceInfo()?.resource)">
+            [resource]="cremationClearanceInfo()?.resource">
           </record-viewer-mdi-to-edrs-viewer-content-field>
         </div>
       </div>
@@ -57,33 +57,33 @@
         <div class="grid-col-1">
           <record-viewer-mdi-to-edrs-viewer-content-field
             [label]="'City'"
-            [value]="$safeNavigationMigration(cremationClearanceInfo()?.funeralHome?.address?.city)"
+            [value]="cremationClearanceInfo()?.funeralHome?.address?.city"
             appSetFhirExplorer
-            [resource]="$safeNavigationMigration(cremationClearanceInfo()?.resource)">
+            [resource]="cremationClearanceInfo()?.resource">
           </record-viewer-mdi-to-edrs-viewer-content-field>
         </div>
         <div class="grid-col-1">
           <record-viewer-mdi-to-edrs-viewer-content-field
             [label]="'State'"
-            [value]="$safeNavigationMigration(cremationClearanceInfo()?.funeralHome?.address?.state)"
+            [value]="cremationClearanceInfo()?.funeralHome?.address?.state"
             appSetFhirExplorer
-            [resource]="$safeNavigationMigration(cremationClearanceInfo()?.resource)">
+            [resource]="cremationClearanceInfo()?.resource">
           </record-viewer-mdi-to-edrs-viewer-content-field>
         </div>
         <div class="grid-col-1">
           <record-viewer-mdi-to-edrs-viewer-content-field
             [label]="'Zip Code'"
-            [value]="$safeNavigationMigration(cremationClearanceInfo()?.funeralHome?.address?.zip)"
+            [value]="cremationClearanceInfo()?.funeralHome?.address?.zip"
             appSetFhirExplorer
-            [resource]="$safeNavigationMigration(cremationClearanceInfo()?.resource)">
+            [resource]="cremationClearanceInfo()?.resource">
           </record-viewer-mdi-to-edrs-viewer-content-field>
         </div>
         <div class="grid-col-1">
           <record-viewer-mdi-to-edrs-viewer-content-field
             [label]="'Country'"
-            [value]="$safeNavigationMigration(cremationClearanceInfo()?.funeralHome?.address?.country)"
+            [value]="cremationClearanceInfo()?.funeralHome?.address?.country"
             appSetFhirExplorer
-            [resource]="$safeNavigationMigration(cremationClearanceInfo()?.resource)">
+            [resource]="cremationClearanceInfo()?.resource">
           </record-viewer-mdi-to-edrs-viewer-content-field>
         </div>
       </div>

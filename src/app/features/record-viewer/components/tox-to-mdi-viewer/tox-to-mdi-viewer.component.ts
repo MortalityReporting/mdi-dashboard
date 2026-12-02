@@ -1,4 +1,4 @@
-import {Component, Inject, OnInit, signal, ViewChild, ChangeDetectionStrategy} from '@angular/core';
+import {Component, Inject, inject, OnInit, signal, ViewChild, ChangeDetectionStrategy} from '@angular/core';
 import {ActivatedRoute} from "@angular/router";
 import {ModuleHeaderConfig} from "../../../../providers/module-header-config";
 import {AppConfiguration} from "../../../../providers/app-configuration";
@@ -10,21 +10,21 @@ import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { DecedentDisplayComponent } from '../decedent-display/decedent-display.component';
 import { SetFhirExplorerDirective } from '../../../fhir-explorer/directives/set-fhir-explorer.directive';
 import { ToxToMdiViewerNavMenuComponent } from './tox-to-mdi-viewer-nav-menu/tox-to-mdi-viewer-nav-menu.component';
-import { MatIcon } from '@angular/material/icon';
-import { MatTooltip } from '@angular/material/tooltip';
 import { FhirExplorerComponent } from '../../../fhir-explorer/components/fhir-explorer/fhir-explorer.component';
+import { RecordViewerSidePanelComponent } from '../shared/record-viewer-side-panel.component';
+import { RecordViewerDrawerId, RecordViewerDrawerState } from '../../state/record-viewer-drawer-state';
 
 @Component({
     selector: 'record-viewer-tox-to-mdi-viewer',
     templateUrl: './tox-to-mdi-viewer.component.html',
     styleUrls: ['./tox-to-mdi-viewer.component.css'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [MatProgressSpinner, DecedentDisplayComponent, SetFhirExplorerDirective, ToxToMdiViewerNavMenuComponent, ToxToMdiViewerContentComponent, MatIcon, MatTooltip, FhirExplorerComponent]
+    imports: [MatProgressSpinner, DecedentDisplayComponent, SetFhirExplorerDirective, ToxToMdiViewerNavMenuComponent, ToxToMdiViewerContentComponent, FhirExplorerComponent, RecordViewerSidePanelComponent],
+    providers: [RecordViewerDrawerState]
 })
 export class ToxToMdiViewerComponent implements OnInit {
   @ViewChild(ToxToMdiViewerContentComponent) contentComponent: ToxToMdiViewerContentComponent;
-  showFhirExplorerDrawer = false;
-  showDrawer = [this.showFhirExplorerDrawer];
+  readonly drawerState = inject(RecordViewerDrawerState);
 
   /** Inputs to children **/
   toxToMdiRecord: ToxToMdiRecord;
@@ -63,16 +63,16 @@ export class ToxToMdiViewerComponent implements OnInit {
   }
 
   onItemClick(id: string) {
+    this.openDrawer('fhir');
     this.contentComponent.onSetState(id);
   }
 
 
-  closeAllDrawers() {
-    this.showDrawer = new Array(this.showDrawer.length).fill(false);
+  closeAllDrawers(): void {
+    this.drawerState.close();
   }
 
-  openDrawer(index: number) {
-    this.showDrawer = new Array(this.showDrawer.length).fill(false);
-    this.showDrawer[index] = true;
+  openDrawer(drawer: RecordViewerDrawerId): void {
+    this.drawerState.open(drawer);
   }
 }

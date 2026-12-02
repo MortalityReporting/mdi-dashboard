@@ -11,17 +11,17 @@
   <div class="col-left">
     <section [attr.aria-label]="'Resource format selection'">
       <mat-button-toggle-group
-        [value]="selectedStructure()"
-        (change)="selectedStructure.set($event.value); onToggleClick();"
+        [value]="activeStructure()"
+        (change)="onStructureSelected($event.value)"
         style="width: 100%"
         [attr.aria-label]="'Select resource format'"
         role="group">
         <mat-button-toggle
           value="narrative"
           style="width: 33%"
-          [disabled]="!fhirResource()?.text?.div"
-          [attr.aria-label]="'View narrative format' + (!fhirResource()?.text?.div ? ' - unavailable' : '')"
-          [matTooltip]="!fhirResource()?.text?.div ? 'No Narrative Found' : 'View narrative format'">
+          [disabled]="!fhirResource()?.['text']?.div"
+          [attr.aria-label]="'View narrative format' + (!fhirResource()?.['text']?.div ? ' - unavailable' : '')"
+          [matTooltip]="!fhirResource()?.['text']?.div ? 'No Narrative Found' : 'View narrative format'">
           Narrative
         </mat-button-toggle>
         <mat-button-toggle
@@ -45,9 +45,9 @@
       type="button"
       color="primary"
       [matTooltip]="'Copy content to clipboard'"
-      [disabled]="selectedStructure()==='narrative' || !this.formattedText()"
-      [attr.aria-label]="'Copy ' + selectedStructure() + ' content to clipboard'"
-      [attr.aria-disabled]="selectedStructure()==='narrative' || !this.formattedText()"
+       [disabled]="activeStructure()==='narrative' || !this.formattedText()"
+       [attr.aria-label]="'Copy ' + activeStructure() + ' content to clipboard'"
+       [attr.aria-disabled]="activeStructure()==='narrative' || !this.formattedText()"
       [cdkCopyToClipboard]="formattedText()"
       (click)="onCopyToClipboard(formattedText())">
       <mat-icon aria-hidden="true">content_copy</mat-icon>
@@ -59,7 +59,7 @@
 @if (!isNarrative()) {
   <div
     role="region"
-    [attr.aria-label]="selectedStructure() + ' resource content'"
+     [attr.aria-label]="activeStructure() + ' resource content'"
     [attr.aria-live]="'polite'">
     @if (isLoadingXMLData()) {
       <div
@@ -72,7 +72,7 @@
     @if (formattedText() && !isLoadingXMLData()) {
       <pre
         role="code"
-        [attr.aria-label]="selectedStructure() + ' formatted resource'">{{ formattedText() }}</pre>
+         [attr.aria-label]="activeStructure() + ' formatted resource'">{{ formattedText() }}</pre>
     }
     @if (!formattedText() && !isLoadingXMLData()) {
       <div
@@ -85,7 +85,7 @@
   </div>
 }
 
-@if (selectedStructure() === 'narrative') {
+@if (activeStructure() === 'narrative') {
   <div
     role="region"
     [attr.aria-label]="'Narrative resource content'"

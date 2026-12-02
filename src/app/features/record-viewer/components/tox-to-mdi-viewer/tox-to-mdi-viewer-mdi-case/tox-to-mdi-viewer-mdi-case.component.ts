@@ -1,4 +1,4 @@
-import {Component, Inject, input, Input, OnInit, signal, ChangeDetectionStrategy} from '@angular/core';
+import {Component, Inject, input, OnInit, signal, ChangeDetectionStrategy} from '@angular/core';
 import { ToxSummary } from "../../../models/tox.summary";
 import { ModuleHeaderConfig } from "../../../../../providers/module-header-config";
 import { AppConfiguration } from "../../../../../providers/app-configuration";
@@ -16,7 +16,7 @@ import { MatIcon } from '@angular/material/icon';
     imports: [SetFhirExplorerDirective, MatButton, RouterLink, MatIcon]
 })
 export class ToxToMdiViewerMdiCaseComponent implements OnInit {
-  @Input() toxSummary: ToxSummary;
+  readonly toxSummary = input<ToxSummary>();
   currentModule = input('recordViewer');
   relatedCaseId = '';
   isRelatedCaseAvailable =  signal<boolean>(false);
@@ -28,7 +28,7 @@ export class ToxToMdiViewerMdiCaseComponent implements OnInit {
   ) { }
 
   ngOnInit(): void {
-    this.toxHandler.isRelatedMdiDocumentAvailable(this.toxSummary.mdiCaseNumber).subscribe(
+    this.toxHandler.isRelatedMdiDocumentAvailable(this.toxSummary()?.mdiCaseNumber).subscribe(
       (result => {
         this.relatedCaseId = result?.split('/')[1];
         this.isRelatedCaseAvailable.set(this.relatedCaseId?.length > 0);

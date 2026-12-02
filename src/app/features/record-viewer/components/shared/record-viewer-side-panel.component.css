@@ -1,0 +1,4 @@
+/* The default side-panel header uses the primary background and needs a light close icon. */
+.side-content-header button {
+  color: whitesmoke;
+}

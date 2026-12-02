@@ -1,0 +1,26 @@
+<!-- Shared accordion controls; workflow-specific actions can be projected after the spacer. -->
+<div class="section-button-wrapper" role="toolbar" aria-label="Section controls">
+  <button
+    class="margin-right-sm"
+    mat-raised-button
+    type="button"
+    (click)="expandAll.emit()"
+    [style.background-color]="config.backgroundColor"
+    [style.color]="appConfig.contrastColor"
+    aria-label="Expand all sections">
+    <mat-icon aria-hidden="true">expand_more</mat-icon>
+    <span>Expand All Sections</span>
+  </button>
+  <button
+    mat-raised-button
+    type="button"
+    (click)="collapseAll.emit()"
+    [style.background-color]="config.backgroundColor"
+    [style.color]="appConfig.contrastColor"
+    aria-label="Collapse all sections">
+    <mat-icon aria-hidden="true">expand_less</mat-icon>
+    <span>Collapse All Sections</span>
+  </button>
+  <span class="content-spacer" aria-hidden="true"></span>
+  <ng-content></ng-content>
+</div>

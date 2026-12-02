@@ -4,18 +4,18 @@
       <div class="grid-col-2">
         <record-viewer-mdi-to-edrs-viewer-content-field
           [label]="'Signed'"
-          [value]="$safeNavigationMigration(signature()?.signedBy?.name)"
+          [value]="signature()?.signedBy?.name"
           appSetFhirExplorer
-          [resource]="$safeNavigationMigration(signature()?.signedBy?.resource)"
-        />
+          [resource]="signature()?.signedBy?.resource"
+        ></record-viewer-mdi-to-edrs-viewer-content-field>
       </div>
       <div class="grid-col-2">
         <record-viewer-mdi-to-edrs-viewer-content-field
           [label]="'Date'"
-          [value]="$safeNavigationMigration(signature()?.dateTime)"
+          [value]="signature()?.dateTime"
           appSetFhirExplorer
-          [resource]="$safeNavigationMigration(signature()?.resource)"
-        />
+          [resource]="signature()?.resource"
+        ></record-viewer-mdi-to-edrs-viewer-content-field>
       </div>
     </div>
 

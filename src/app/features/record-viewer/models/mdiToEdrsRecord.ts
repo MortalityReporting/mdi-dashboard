@@ -1,5 +1,6 @@
 import {CaseHeader} from "./case.header";
 import {CaseSummary} from "./case.summary";
+import {ToxRecordStub} from "./tox-record-stub";
 
 export class MdiToEdrsRecord {
   constructor(caseHeader, caseSummary, compositionId, mdiCaseNumber, documentBundle, relatedToxicology) {
@@ -16,5 +17,5 @@ export class MdiToEdrsRecord {
   compositionId: string;
   mdiCaseNumber: string;
   documentBundle: any;
-  relatedToxicology: any[];
+  relatedToxicology: ToxRecordStub[];
 }

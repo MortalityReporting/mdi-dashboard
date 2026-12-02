@@ -1,27 +1,7 @@
-<div class="section-button-wrapper" role="toolbar" [attr.aria-label]="'Section controls'">
-  <button
-    class="margin-right-sm"
-    mat-raised-button
-    type="button"
-    (click)="onOpenAll()"
-    [style.background-color]="config.backgroundColor"
-    [style.color]="appConfig.contrastColor"
-    [attr.aria-label]="'Expand all sections'">
-    <mat-icon aria-hidden="true">expand_more</mat-icon>
-    <span>Expand All Sections</span>
-  </button>
-  <button
-    mat-raised-button
-    type="button"
-    (click)="onCloseAll()"
-    [style.background-color]="config.backgroundColor"
-    [style.color]="appConfig.contrastColor"
-    [attr.aria-label]="'Collapse all sections'">
-    <mat-icon aria-hidden="true">expand_less</mat-icon>
-    <span>Collapse All Sections</span>
-  </button>
-  <span class="content-spacer" aria-hidden="true"></span>
-</div>
+<app-record-viewer-section-controls
+  (expandAll)="onOpenAll()"
+  (collapseAll)="onCloseAll()">
+</app-record-viewer-section-controls>
 
 <mat-accordion
   multi
@@ -49,7 +29,7 @@
       role="region"
       [attr.aria-labelledby]="'caseAdminInfo-title'">
       <app-dcr-content-case-admin-info
-        [caseAdminInfo]="$safeNavigationMigration(dcrRecord?.dcrSummary?.caseAdminInfo)">
+        [caseAdminInfo]="dcrRecord()?.dcrSummary?.caseAdminInfo">
       </app-dcr-content-case-admin-info>
     </div>
   </mat-expansion-panel>
@@ -75,7 +55,7 @@
       role="region"
       [attr.aria-labelledby]="'demographics-title'">
       <app-dcr-content-demographics
-        [demographics]="$safeNavigationMigration(dcrRecord?.dcrSummary?.demographics)">
+        [demographics]="dcrRecord()?.dcrSummary?.demographics">
       </app-dcr-content-demographics>
     </div>
   </mat-expansion-panel>
@@ -101,9 +81,9 @@
       id="deathInvestigation-content"
       role="region"
       [attr.aria-labelledby]="'deathInvestigation-title'">
-      @if (dcrRecord?.dcrSummary?.deathInvestigation) {
+      @if (dcrRecord()?.dcrSummary?.deathInvestigation) {
         <app-dcr-content-death-investigation
-          [deathInvestigation]="$safeNavigationMigration(dcrRecord?.dcrSummary?.deathInvestigation)">
+          [deathInvestigation]="dcrRecord()?.dcrSummary?.deathInvestigation">
         </app-dcr-content-death-investigation>
       } @else {
         <p>No death investigation information available.</p>
@@ -131,9 +111,9 @@
       id="cremationClearance-content"
       role="region"
       [attr.aria-labelledby]="'cremationClearance-title'">
-      @if (dcrRecord?.dcrSummary?.cremationClearanceInfo) {
+      @if (dcrRecord()?.dcrSummary?.cremationClearanceInfo) {
         <app-dcr-content-cremation-clearance
-          [cremationClearanceInfo]="$safeNavigationMigration(dcrRecord?.dcrSummary?.cremationClearanceInfo)">
+          [cremationClearanceInfo]="dcrRecord()?.dcrSummary?.cremationClearanceInfo">
         </app-dcr-content-cremation-clearance>
       } @else {
         <p>No cremation clearance information available.</p>
@@ -161,9 +141,9 @@
       id="signature-content"
       role="region"
       [attr.aria-labelledby]="'signature-title'">
-      @if (dcrRecord?.dcrSummary?.signatureBlock) {
+      @if (dcrRecord()?.dcrSummary?.signatureBlock) {
         <app-dcr-viewer-signature
-          [signature]="$safeNavigationMigration(dcrRecord?.dcrSummary?.signatureBlock)">
+          [signature]="dcrRecord()?.dcrSummary?.signatureBlock">
         </app-dcr-viewer-signature>
       } @else {
         <p>No signature information available.</p>

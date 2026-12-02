@@ -1,7 +1,8 @@
-import {Component, OnInit, ElementRef, ChangeDetectionStrategy, signal} from '@angular/core';
-import {HttpClient} from "@angular/common/http";
+import {Component, ChangeDetectionStrategy, computed, inject} from '@angular/core';
+import {rxResource} from '@angular/core/rxjs-interop';
 import {UtilsService} from "../../../../service/utils.service";
 import {FhirExplorerService} from "../../services/fhir-explorer.service";
+import {FhirResource} from "../../../fhir-util";
 import {MatButtonToggleGroup, MatButtonToggle} from '@angular/material/button-toggle';
 import {FormsModule} from '@angular/forms';
 import {MatTooltip} from '@angular/material/tooltip';
@@ -16,64 +17,69 @@ import {MatIcon} from '@angular/material/icon';
   changeDetection: ChangeDetectionStrategy.Eager,
   imports: [MatButtonToggleGroup, FormsModule, MatButtonToggle, MatTooltip, MatButton, CdkCopyToClipboard, MatIcon]
 })
-export class FhirExplorerComponent implements OnInit {
+export class FhirExplorerComponent {
 
-  formattedText = signal<string>('');
-  fhirResource = signal<any>(null);
-  selectedStructure = signal<string>("narrative");
-  isLoadingXMLData = signal<boolean>(false);
+  private readonly fhirExplorerService = inject(FhirExplorerService);
+  private readonly utilsService = inject(UtilsService);
 
-  constructor(
-    private httpClient: HttpClient,
-    private fhirExplorerService: FhirExplorerService,
-    private utilsService: UtilsService,
-    private elRef: ElementRef
-  ) {
-  };
+  /** Selected resource state is owned by the singleton explorer service. */
+  readonly fhirResource = this.fhirExplorerService.fhirResource;
+  /** User-selected display format, persisted by the explorer service. */
+  readonly selectedStructure = this.fhirExplorerService.selectedStructure;
 
-  ngOnInit(): void {
-    this.fhirExplorerService.fhirResource$.subscribe(resource => {
-      this.fhirResource.set(resource);
+  /** Falls back to JSON for resources that do not contain narrative text. */
+  readonly activeStructure = computed(() => {
+    const resource = this.fhirResource();
+    const selectedStructure = this.selectedStructure();
 
-      if (!this.fhirResource()) {
-        this.formattedText.set('');
-      } else if (this.selectedStructure() == "narrative") {
-        if (this.fhirResource()?.text?.div) {
-          this.formattedText.set(this.fhirResource()?.text?.div);
-        } else {
-          this.selectedStructure.set("json");
-          this.formattedText.set(JSON.stringify(resource, null, 2));
-        }
-      } else if (this.selectedStructure() === "xml") {
-        this.isLoadingXMLData.set(true);
-        this.fhirExplorerService.translateToXml(this.fhirResource()).subscribe({
-          next: response => {
-            this.formattedText.set(response);
-            this.isLoadingXMLData.set(false);
-          },
-          error: error => {
-            this.isLoadingXMLData.set(false);
-            this.formattedText.set(`Server Error Detected: ${error.message}`);
-          }
-        })
-      } else {
-        this.formattedText.set(JSON.stringify(resource, null, 2));
-      }
-      this.elRef.nativeElement.parentElement.parentElement.scrollTo(0, 0);
-    })
-  }
+    return selectedStructure === 'narrative' && resource && !resource['text']?.div
+      ? 'json'
+      : selectedStructure;
+  });
+
+  /** Loads XML only while XML is the active display format. */
+  readonly xmlResource = rxResource<string, FhirResource | undefined>({
+    params: () => {
+      const resource = this.fhirResource();
+      return this.activeStructure() === 'xml' && resource ? resource : undefined;
+    },
+    stream: ({params}) => this.fhirExplorerService.translateToXml(params)
+  });
+
+  readonly isLoadingXMLData = computed(() => this.xmlResource.isLoading());
+
+  /** Formats synchronous representations and exposes the asynchronous XML result. */
+  readonly formattedText = computed(() => {
+    const resource = this.fhirResource();
+
+    if (!resource) {
+      return '';
+    }
+
+    if (this.activeStructure() === 'narrative') {
+      return resource['text']?.div ?? '';
+    }
+
+    if (this.activeStructure() === 'json') {
+      return JSON.stringify(resource, null, 2);
+    }
+
+    const error = this.xmlResource.error();
+    if (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      return `Server Error Detected: ${message}`;
+    }
+
+    return this.xmlResource.value() ?? '';
+  });
 
 
   isNarrative(): boolean {
-    return this.selectedStructure() === 'narrative';
+    return this.activeStructure() === 'narrative';
   }
 
-  onToggleClick() {
-    if (this.selectedStructure() === "narrative") {
-      this.formattedText.set(this.fhirResource()?.text?.div);
-    } else {
-      this.fhirExplorerService.setSelectedFhirResource(this.fhirResource());
-    }
+  onStructureSelected(structure: string): void {
+    this.fhirExplorerService.setSelectedStructure(structure);
   }
 
   onCopyToClipboard(formattedText: string) {

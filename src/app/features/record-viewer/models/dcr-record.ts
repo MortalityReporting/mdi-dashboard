@@ -1,7 +1,7 @@
 import {Address, Bundle, FhirResource} from "../../fhir-util";
 import {Demographics} from "./case.summary";
 
-export interface DrcRecord {
+export interface DcrRecord {
   resource: Bundle;
   dcrSummary: DcrSummary;
   dcrGridDTO: DcrGridDTO;
