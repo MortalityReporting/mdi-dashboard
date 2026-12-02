@@ -6,20 +6,20 @@
       role="group"
       [attr.aria-label]="'Death information'">
       <div class="grid-col-1">
-        <record-viewer-mdi-to-edrs-viewer-content-field
+        <app-record-viewer-field
           [label]="'Date/Time of Death'"
           [value]="deathInvestigation()?.dateTimeOfDeath?.toString() ?? ''"
           appSetFhirExplorer
           [resource]="deathInvestigation()?.resource"
-        ></record-viewer-mdi-to-edrs-viewer-content-field>
+        ></app-record-viewer-field>
       </div>
       <div class="grid-col-1">
-        <record-viewer-mdi-to-edrs-viewer-content-field
+        <app-record-viewer-field
           [label]="'Place of Death'"
           [value]="deathInvestigation()?.type"
           appSetFhirExplorer
           [resource]="deathInvestigation()?.resource"
-        ></record-viewer-mdi-to-edrs-viewer-content-field>
+        ></app-record-viewer-field>
       </div>
     </div>
 
@@ -35,12 +35,12 @@
 
       <div class="grid-row">
         <div class="grid-col-1">
-        <record-viewer-mdi-to-edrs-viewer-content-field
+        <app-record-viewer-field
             [label]="'Facility Name'"
             [value]="deathInvestigation()?.placeOfDeath?.facilityName"
             appSetFhirExplorer
             [resource]="deathInvestigation()?.placeOfDeath?.resource">
-          </record-viewer-mdi-to-edrs-viewer-content-field>
+          </app-record-viewer-field>
         </div>
         <div class="grid-col-1" aria-hidden="true"></div>
       </div>
@@ -48,67 +48,67 @@
       @if (deathInvestigation()?.placeOfDeath?.addressText) {
         <div class="grid-row">
           <div class="grid-col-1">
-            <record-viewer-mdi-to-edrs-viewer-content-field
+            <app-record-viewer-field
               [label]="'Address Description'"
               [value]="deathInvestigation()?.placeOfDeath?.addressText"
               appSetFhirExplorer
               [resource]="deathInvestigation()?.placeOfDeath?.resource">
-            </record-viewer-mdi-to-edrs-viewer-content-field>
+            </app-record-viewer-field>
           </div>
           <div class="grid-col-1" aria-hidden="true"></div>
         </div>
       } @else {
         <div class="grid-row">
           <div class="grid-col-1">
-              <record-viewer-mdi-to-edrs-viewer-content-field
+              <app-record-viewer-field
               [label]="'Address Line 1'"
               [value]="deathInvestigation()?.placeOfDeath?.address?.line1"
               appSetFhirExplorer
               [resource]="deathInvestigation()?.placeOfDeath?.resource">
-              </record-viewer-mdi-to-edrs-viewer-content-field>
+              </app-record-viewer-field>
           </div>
           <div class="grid-col-1">
-              <record-viewer-mdi-to-edrs-viewer-content-field
+              <app-record-viewer-field
               [label]="'Address Line 2'"
               [value]="deathInvestigation()?.placeOfDeath?.address?.line2"
               appSetFhirExplorer
               [resource]="deathInvestigation()?.placeOfDeath?.resource">
-              </record-viewer-mdi-to-edrs-viewer-content-field>
+              </app-record-viewer-field>
           </div>
         </div>
 
         <div class="grid-row">
           <div class="grid-col-1">
-              <record-viewer-mdi-to-edrs-viewer-content-field
+              <app-record-viewer-field
               [label]="'City'"
               [value]="deathInvestigation()?.placeOfDeath?.address?.city"
               appSetFhirExplorer
               [resource]="deathInvestigation()?.placeOfDeath?.resource">
-              </record-viewer-mdi-to-edrs-viewer-content-field>
+              </app-record-viewer-field>
           </div>
           <div class="grid-col-1">
-              <record-viewer-mdi-to-edrs-viewer-content-field
+              <app-record-viewer-field
               [label]="'State'"
               [value]="deathInvestigation()?.placeOfDeath?.address?.state"
               appSetFhirExplorer
               [resource]="deathInvestigation()?.placeOfDeath?.resource">
-              </record-viewer-mdi-to-edrs-viewer-content-field>
+              </app-record-viewer-field>
           </div>
           <div class="grid-col-1">
-              <record-viewer-mdi-to-edrs-viewer-content-field
+              <app-record-viewer-field
               [label]="'Zip Code'"
               [value]="deathInvestigation()?.placeOfDeath?.address?.zip"
               appSetFhirExplorer
               [resource]="deathInvestigation()?.placeOfDeath?.resource">
-              </record-viewer-mdi-to-edrs-viewer-content-field>
+              </app-record-viewer-field>
           </div>
           <div class="grid-col-1">
-              <record-viewer-mdi-to-edrs-viewer-content-field
+              <app-record-viewer-field
               [label]="'Country'"
               [value]="deathInvestigation()?.placeOfDeath?.address?.country"
               appSetFhirExplorer
               [resource]="deathInvestigation()?.placeOfDeath?.resource">
-              </record-viewer-mdi-to-edrs-viewer-content-field>
+              </app-record-viewer-field>
           </div>
         </div>
       }

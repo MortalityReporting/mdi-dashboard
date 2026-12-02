@@ -2,20 +2,20 @@
   <div class="summary-section-grid">
     <div class="grid-row">
       <div class="grid-col-2">
-        <record-viewer-mdi-to-edrs-viewer-content-field
+        <app-record-viewer-field
           [label]="'Signed'"
           [value]="signature()?.signedBy?.name"
           appSetFhirExplorer
           [resource]="signature()?.signedBy?.resource"
-        ></record-viewer-mdi-to-edrs-viewer-content-field>
+        ></app-record-viewer-field>
       </div>
       <div class="grid-col-2">
-        <record-viewer-mdi-to-edrs-viewer-content-field
+        <app-record-viewer-field
           [label]="'Date'"
           [value]="signature()?.dateTime"
           appSetFhirExplorer
           [resource]="signature()?.resource"
-        ></record-viewer-mdi-to-edrs-viewer-content-field>
+        ></app-record-viewer-field>
       </div>
     </div>
 

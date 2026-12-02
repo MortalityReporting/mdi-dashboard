@@ -10,20 +10,20 @@
       role="group"
       [attr.aria-labelledby]="'submitter-heading'">
       <div class="grid-col-1">
-        <record-viewer-mdi-to-edrs-viewer-content-field
+        <app-record-viewer-field
           [label]="'Name'"
           [value]="caseAdminInfo()?.name"
           appSetFhirExplorer
           [resource]="caseAdminInfo()?.resource"
-        ></record-viewer-mdi-to-edrs-viewer-content-field>
+        ></app-record-viewer-field>
       </div>
       <div class="grid-col-1">
-        <record-viewer-mdi-to-edrs-viewer-content-field
+        <app-record-viewer-field
           [label]="'Email'"
           [value]="caseAdminInfo()?.email"
           appSetFhirExplorer
           [resource]="caseAdminInfo()?.resource"
-        ></record-viewer-mdi-to-edrs-viewer-content-field>
+        ></app-record-viewer-field>
       </div>
     </div>
   </div>

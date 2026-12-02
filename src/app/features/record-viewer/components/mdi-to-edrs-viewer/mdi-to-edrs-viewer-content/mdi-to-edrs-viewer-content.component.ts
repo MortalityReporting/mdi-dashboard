@@ -12,9 +12,7 @@ import {MdiToEdrsRecord} from "../../../models/mdiToEdrsRecord";
 import {FHIRProfileConstants} from "../../../../../providers/fhir-profile-constants";
 import {MdiToEdrsDocumentHandlerService} from "../../../services/mdi-to-edrs-document-handler.service";
 import {MatButton} from '@angular/material/button';
-import {
-  MdiToEdrsViewerContentFieldComponent
-} from '../mdi-to-edrs-viewer-content-field/mdi-to-edrs-viewer-content-field.component';
+import { RecordViewerFieldComponent } from '../../shared/record-viewer-field/record-viewer-field.component';
 import {SetFhirExplorerDirective} from '../../../../fhir-explorer/directives/set-fhir-explorer.directive';
 import {
   MdiToEdrsViewerPractitionerCardComponent
@@ -27,7 +25,7 @@ import { RecordSectionState } from '../../../state/record-section-state';
   templateUrl: './mdi-to-edrs-viewer-content.component.html',
   styleUrls: ['../mdi-to-edrs-viewer.component.scss', '../../../record-viewer-styles.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [MatButton, MatAccordion, MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, MdiToEdrsViewerContentFieldComponent, SetFhirExplorerDirective, MdiToEdrsViewerPractitionerCardComponent, RecordViewerSectionControlsComponent]
+  imports: [MatButton, MatAccordion, MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle, RecordViewerFieldComponent, SetFhirExplorerDirective, MdiToEdrsViewerPractitionerCardComponent, RecordViewerSectionControlsComponent]
 })
 export class MdiToEdrsViewerContentComponent {
   readonly mdiToEdrsRecord = input.required<MdiToEdrsRecord>();
