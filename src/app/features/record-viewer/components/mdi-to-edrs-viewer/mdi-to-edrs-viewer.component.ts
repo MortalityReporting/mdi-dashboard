@@ -1,4 +1,4 @@
-import {Component, Inject, inject, OnDestroy, OnInit, signal, ViewChild, ChangeDetectionStrategy} from '@angular/core';
+import {Component, Inject, inject, OnInit, signal, ViewChild, ChangeDetectionStrategy} from '@angular/core';
 import {ActivatedRoute} from "@angular/router";
 import {MdiToEdrsDocumentHandlerService} from "../../services/mdi-to-edrs-document-handler.service";
 import {ModuleHeaderConfig} from "../../../../providers/module-header-config";
@@ -24,7 +24,7 @@ import { RecordViewerDrawerId, RecordViewerDrawerState } from '../../state/recor
     imports: [DecedentDisplayComponent, SetFhirExplorerDirective, MdiToEdrsViewerNavMenuComponent, MdiToEdrsViewerContentComponent, FhirExplorerComponent, MdiToEdrsViewerRelatedToxComponent, MatProgressSpinner, RecordViewerSidePanelComponent],
     providers: [RecordViewerDrawerState]
 })
-export class MdiToEdrsViewerComponent implements OnInit, OnDestroy {
+export class MdiToEdrsViewerComponent implements OnInit {
   @ViewChild(MdiToEdrsViewerContentComponent) contentComponent: MdiToEdrsViewerContentComponent;
 
   /** Inputs to children **/
@@ -67,10 +67,6 @@ export class MdiToEdrsViewerComponent implements OnInit, OnDestroy {
 
   onItemClick(id: string) {
     this.contentComponent.onSetState(id);
-  }
-
-  ngOnDestroy(): void {
-    this.documentHandler.clearObservablesAndCashedData();
   }
 
   closeAllDrawers(): void {
