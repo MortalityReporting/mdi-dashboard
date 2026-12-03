@@ -34,7 +34,7 @@ export class ToxToMdiViewerContentComponent implements AfterViewInit {
     'specimens',
     'results',
     'conclusion'
-  ], 'all');
+  ], 'demographics');
 
   constructor(
     @Inject('config') public config: ModuleHeaderConfig,
