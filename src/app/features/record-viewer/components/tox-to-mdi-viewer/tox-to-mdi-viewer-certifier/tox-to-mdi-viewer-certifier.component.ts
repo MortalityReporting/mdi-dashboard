@@ -1,5 +1,5 @@
 import {Component, input, ChangeDetectionStrategy} from '@angular/core';
-import {CertifierAndOrganization, ToxSummary} from "../../../models/tox.summary";
+import {CertifierAndOrganization, ToxSummary} from "../../../models/tox-summary";
 import { SetFhirExplorerDirective } from '../../../../fhir-explorer/directives/set-fhir-explorer.directive';
 import { ToxToMdiViewerGridSectionComponent } from '../tox-to-mdi-viewer-grid-section/tox-to-mdi-viewer-grid-section.component';
 

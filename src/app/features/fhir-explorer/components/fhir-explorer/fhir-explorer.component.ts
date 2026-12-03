@@ -24,7 +24,7 @@ export class FhirExplorerComponent {
 
   /** Selected resource state is owned by the singleton explorer service. */
   readonly fhirResource = this.fhirExplorerService.fhirResource;
-  /** User-selected display format, persisted by the explorer service. */
+  /** User-selected display format for the currently displayed resource. */
   readonly selectedStructure = this.fhirExplorerService.selectedStructure;
 
   /** Falls back to JSON for resources that do not contain narrative text. */
@@ -82,7 +82,11 @@ export class FhirExplorerComponent {
     this.fhirExplorerService.setSelectedStructure(structure);
   }
 
-  onCopyToClipboard(formattedText: string) {
-    this.utilsService.showSuccessMessage("Content copied to clipboard.")
+  onCopyToClipboard(copied: boolean): void {
+    if (copied) {
+      this.utilsService.showSuccessMessage("Content copied to clipboard.");
+    } else {
+      this.utilsService.showErrorMessage("Unable to copy content to clipboard.");
+    }
   }
 }

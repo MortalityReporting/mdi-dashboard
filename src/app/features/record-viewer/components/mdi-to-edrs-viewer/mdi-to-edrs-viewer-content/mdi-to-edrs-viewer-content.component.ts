@@ -8,7 +8,7 @@ import {
 import {ActivatedRoute, Router} from "@angular/router";
 import {ModuleHeaderConfig} from "../../../../../providers/module-header-config";
 import {AppConfiguration} from "../../../../../providers/app-configuration";
-import {MdiToEdrsRecord} from "../../../models/mdiToEdrsRecord";
+import {MdiToEdrsRecord} from "../../../models/mdi-to-edrs-record";
 import {FHIRProfileConstants} from "../../../../../providers/fhir-profile-constants";
 import {MdiToEdrsDocumentHandlerService} from "../../../services/mdi-to-edrs-document-handler.service";
 import {MatButton} from '@angular/material/button';

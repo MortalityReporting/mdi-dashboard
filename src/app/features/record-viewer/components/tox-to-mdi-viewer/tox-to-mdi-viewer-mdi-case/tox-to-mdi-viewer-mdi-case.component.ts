@@ -1,5 +1,5 @@
 import {Component, Inject, input, OnInit, signal, ChangeDetectionStrategy} from '@angular/core';
-import { ToxSummary } from "../../../models/tox.summary";
+import { ToxSummary } from "../../../models/tox-summary";
 import { ModuleHeaderConfig } from "../../../../../providers/module-header-config";
 import { AppConfiguration } from "../../../../../providers/app-configuration";
 import { ToxToMdiMessageHandlerService } from "../../../services/tox-to-mdi-message-handler.service";

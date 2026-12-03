@@ -1,5 +1,5 @@
-import {Component, input, Input, ChangeDetectionStrategy} from '@angular/core';
-import {Demographics} from "../../../../models/case.summary";
+import {Component, input, ChangeDetectionStrategy} from '@angular/core';
+import {Demographics} from "../../../../models/case-summary";
 import { RecordViewerFieldComponent } from '../../../shared/record-viewer-field/record-viewer-field.component';
 import { SetFhirExplorerDirective } from '../../../../../fhir-explorer/directives/set-fhir-explorer.directive';
 

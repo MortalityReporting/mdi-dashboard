@@ -1,5 +1,5 @@
-import {AfterViewInit, Component, Inject, input, Input, ViewChild, ChangeDetectionStrategy} from '@angular/core';
-import {ToxToMdiRecord} from "../../../models/toxToMdiRecord";
+import {AfterViewInit, Component, Inject, input, ViewChild, ChangeDetectionStrategy} from '@angular/core';
+import {ToxToMdiRecord} from "../../../models/tox-to-mdi-record";
 import { MatAccordion, MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle } from "@angular/material/expansion";
 import {FHIRProfileConstants} from "../../../../../providers/fhir-profile-constants";
 import {ModuleHeaderConfig} from "../../../../../providers/module-header-config";

@@ -4,7 +4,7 @@ import {MdiToEdrsDocumentHandlerService} from "../../services/mdi-to-edrs-docume
 import {ModuleHeaderConfig} from "../../../../providers/module-header-config";
 import {AppConfiguration} from "../../../../providers/app-configuration";
 import {MdiToEdrsViewerContentComponent} from "./mdi-to-edrs-viewer-content/mdi-to-edrs-viewer-content.component";
-import {MdiToEdrsRecord} from "../../models/mdiToEdrsRecord";
+import {MdiToEdrsRecord} from "../../models/mdi-to-edrs-record";
 import {FhirExplorerService} from "../../../fhir-explorer/services/fhir-explorer.service";
 import {UtilsService} from "../../../../service/utils.service";
 import { DecedentDisplayComponent } from '../decedent-display/decedent-display.component';
@@ -66,7 +66,6 @@ export class MdiToEdrsViewerComponent implements OnInit, OnDestroy {
   }
 
   onItemClick(id: string) {
-    this.openDrawer('fhir');
     this.contentComponent.onSetState(id);
   }
 
@@ -79,6 +78,9 @@ export class MdiToEdrsViewerComponent implements OnInit, OnDestroy {
   }
 
   openDrawer(drawer: RecordViewerDrawerId): void {
+    if (drawer === 'fhir') {
+      this.fhirExplorerService.resetSelectedStructure();
+    }
     this.drawerState.open(drawer);
   }
 }

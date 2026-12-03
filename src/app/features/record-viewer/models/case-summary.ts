@@ -3,6 +3,7 @@ import {Identifier} from "../../fhir-util";
 import {CodeableConcept} from "../../fhir-util";
 import {Address} from "../../fhir-util";
 import {FhirResource} from "../../fhir-util";
+import {RecordDemographics} from './record-viewer-record';
 
 export class CaseSummary {
   demographics: Demographics;
@@ -17,7 +18,7 @@ export class CaseSummary {
   certifierResource: FhirResource;
 }
 
-export class Demographics {
+export class Demographics implements RecordDemographics {
   aliases: HumanName[];
   gender: string;
   birthDate: string;

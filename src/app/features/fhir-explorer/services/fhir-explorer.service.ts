@@ -8,10 +8,7 @@ import {ConfigService} from "../../../config/config.service";
 /** Display formats supported by the FHIR Explorer. */
 export type FhirExplorerStructure = 'narrative' | 'json' | 'xml';
 
-/** Session-storage key used to preserve the user's selected display format. */
-const FHIR_EXPLORER_STRUCTURE_STORAGE_KEY = 'raven.fhirExplorer.structure';
-
-/** Validates values read from session storage before using them as a format. */
+/** Validates display format values before using them as a format. */
 function isFhirExplorerStructure(value: string | null): value is FhirExplorerStructure {
   return value === 'narrative' || value === 'json' || value === 'xml';
 }
@@ -26,8 +23,8 @@ export class FhirExplorerService {
   private readonly _fhirResource = signal<FhirResource | undefined>(undefined);
   readonly fhirResource = this._fhirResource.asReadonly();
 
-  /** User-selected display format, restored from session storage on startup. */
-  private readonly _selectedStructure = signal<FhirExplorerStructure>(this.readStoredStructure());
+  /** Current display format; every newly selected resource starts in JSON format. */
+  private readonly _selectedStructure = signal<FhirExplorerStructure>('json');
   readonly selectedStructure = this._selectedStructure.asReadonly();
 
   /** Endpoint used to convert a FHIR resource to XML. */
@@ -40,21 +37,21 @@ export class FhirExplorerService {
   /** Updates the resource displayed by the explorer. */
   setSelectedFhirResource(fhirResource: FhirResource): void {
     this._fhirResource.set(fhirResource);
+    this._selectedStructure.set('json');
   }
 
-  /** Updates and persists the selected display format. */
+  /** Updates the selected display format for the currently displayed resource. */
   setSelectedStructure(structure: string): void {
     if (!isFhirExplorerStructure(structure)) {
       return;
     }
 
     this._selectedStructure.set(structure);
+  }
 
-    try {
-      window.sessionStorage.setItem(FHIR_EXPLORER_STRUCTURE_STORAGE_KEY, structure);
-    } catch {
-      // Session storage can be unavailable in restricted browser contexts.
-    }
+  /** Resets the explorer display to its default format when the panel opens. */
+  resetSelectedStructure(): void {
+    this._selectedStructure.set('json');
   }
 
   /** Sends a FHIR resource to the validator service for XML conversion. */
@@ -74,19 +71,6 @@ export class FhirExplorerService {
     };
 
     return this.http.post(this.apiUrl, body, options );
-  }
-
-  /** Reads the persisted display format, falling back to Narrative when unavailable. */
-  private readStoredStructure(): FhirExplorerStructure {
-    try {
-      const storedStructure = typeof window === 'undefined'
-        ? null
-        : window.sessionStorage.getItem(FHIR_EXPLORER_STRUCTURE_STORAGE_KEY);
-
-      return isFhirExplorerStructure(storedStructure) ? storedStructure : 'narrative';
-    } catch {
-      return 'narrative';
-    }
   }
 
 }

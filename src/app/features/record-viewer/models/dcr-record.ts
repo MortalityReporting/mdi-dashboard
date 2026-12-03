@@ -1,7 +1,8 @@
 import {Address, Bundle, FhirResource} from "../../fhir-util";
-import {Demographics} from "./case.summary";
+import {Demographics} from "./case-summary";
+import {RecordViewerHeader, RecordViewerIdentifier, RecordViewerRecord} from './record-viewer-record';
 
-export interface DcrRecord {
+export interface DcrRecord extends RecordViewerRecord<DcrHeader, DcrSummary, Bundle> {
   resource: Bundle;
   dcrSummary: DcrSummary;
   dcrGridDTO: DcrGridDTO;
@@ -40,10 +41,12 @@ export interface DeathInvestigation{
   placeOfDeath: PlaceOfDeath;
 }
 
-export interface DcrHeader {
+export interface DcrHeader extends RecordViewerHeader {
   fullName: string;
   reportDate: string;
   dcrCaseNumber: string;
+  recordDate: string;
+  caseNumber: RecordViewerIdentifier;
 }
 
 export interface DcrGridDTO {

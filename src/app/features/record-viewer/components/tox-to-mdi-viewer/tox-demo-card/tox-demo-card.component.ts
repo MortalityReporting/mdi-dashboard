@@ -1,5 +1,5 @@
 import {Component, input, ChangeDetectionStrategy} from '@angular/core';
-import {ToxDemographics} from "../../../models/tox.summary";
+import {ToxDemographics} from "../../../models/tox-summary";
 import { RecordViewerFieldComponent } from '../../shared/record-viewer-field/record-viewer-field.component';
 import { SetFhirExplorerDirective } from '../../../../fhir-explorer/directives/set-fhir-explorer.directive';
 

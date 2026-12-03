@@ -4,7 +4,7 @@ import {ModuleHeaderConfig} from "../../../../providers/module-header-config";
 import {AppConfiguration} from "../../../../providers/app-configuration";
 import {ToxToMdiMessageHandlerService} from "../../services/tox-to-mdi-message-handler.service";
 import {FhirExplorerService} from "../../../fhir-explorer/services/fhir-explorer.service";
-import {ToxToMdiRecord} from "../../models/toxToMdiRecord";
+import {ToxToMdiRecord} from "../../models/tox-to-mdi-record";
 import {ToxToMdiViewerContentComponent} from "./tox-to-mdi-viewer-content/tox-to-mdi-viewer-content.component";
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { DecedentDisplayComponent } from '../decedent-display/decedent-display.component';
@@ -63,7 +63,6 @@ export class ToxToMdiViewerComponent implements OnInit {
   }
 
   onItemClick(id: string) {
-    this.openDrawer('fhir');
     this.contentComponent.onSetState(id);
   }
 
@@ -73,6 +72,9 @@ export class ToxToMdiViewerComponent implements OnInit {
   }
 
   openDrawer(drawer: RecordViewerDrawerId): void {
+    if (drawer === 'fhir') {
+      this.fhirExplorerService.resetSelectedStructure();
+    }
     this.drawerState.open(drawer);
   }
 }

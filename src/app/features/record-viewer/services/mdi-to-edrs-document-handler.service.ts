@@ -9,8 +9,8 @@ import {
   Circumstances,
   Demographics,
   Jurisdiction
-} from "../models/case.summary";
-import {Author, CaseHeader} from "../models/case.header";
+} from "../models/case-summary";
+import {Author, CaseHeader} from "../models/case-header";
 import {
   Address,
   BundleHelperService,
@@ -22,7 +22,7 @@ import {
 import {ToxRecordStub} from "../models/tox-record-stub";
 import {FHIRProfileConstants} from "../../../providers/fhir-profile-constants";
 import {TrackingNumberExtension, TrackingNumberType} from "../../fhir-mdi-library";
-import {MdiToEdrsRecord} from "../models/mdiToEdrsRecord";
+import {MdiToEdrsRecord} from "../models/mdi-to-edrs-record";
 import {AppConstants} from "../../../providers/app-constants";
 
 
@@ -64,7 +64,7 @@ export class MdiToEdrsDocumentHandlerService {
     this.setDocumentBundle(null);
   }
 
-  getRecord(subjectId: string): Observable<any> {
+  getRecord(subjectId: string): Observable<MdiToEdrsRecord> {
     const composition$ = this.fetchComposition(subjectId);
     const documentBundle$ = composition$.pipe(
       mergeMap((composition: any) => {

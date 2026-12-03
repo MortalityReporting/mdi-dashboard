@@ -67,7 +67,6 @@ export class DcrViewerComponent implements OnInit{
   }
 
   onItemClick(id: string) {
-    this.openDrawer('fhir');
     this.contentComponent.onSetState(id);
   }
 
@@ -76,6 +75,9 @@ export class DcrViewerComponent implements OnInit{
   }
 
   openDrawer(drawer: RecordViewerDrawerId): void {
+    if (drawer === 'fhir') {
+      this.fhirExplorerService.resetSelectedStructure();
+    }
     this.drawerState.open(drawer);
   }
 }
