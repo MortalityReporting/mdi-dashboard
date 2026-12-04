@@ -1,4 +1,5 @@
-import {Address} from "../../fhir-util";
+import {Address, FhirResource} from "../../fhir-util";
+import {RecordDemographics} from './record-viewer-record';
 
 /**
  * @field mdiCaseNumber - The MDI Tracking Number linked to an MDI-to-EDRS record.
@@ -14,21 +15,21 @@ export class ToxSummary {
   specimens: Specimen[];
   results: LabResult[];
   conclusion: string;
-  diagnosticReportResource: string;
+  diagnosticReportResource: FhirResource;
 }
 
-export class ToxDemographics {
+export class ToxDemographics implements RecordDemographics {
   birthDate: string;
   gender: string;
   race: string;
   ethnicity: string;
   address: Address;
-  patientResource: {};
+  patientResource: FhirResource;
 }
 
 export class CertifierAndOrganization {
   constructor(certifyingToxicologist: Performer,
-    organizationName?: string, organizationAddress?: string, organizationResource?: any
+    organizationName?: string, organizationAddress?: string, organizationResource?: FhirResource
   ) {
     this.certifyingToxicologist = certifyingToxicologist;
     if (organizationName) this.organizationName = organizationName;
@@ -38,23 +39,23 @@ export class CertifierAndOrganization {
   certifyingToxicologist: Performer;
   organizationName?: string;
   organizationAddress?: string;
-  organizationResource?: string;
+  organizationResource?: FhirResource;
 }
 
 export class Performer {
-  constructor(name: string, practitionerResource: any) {
+  constructor(name: string, practitionerResource: FhirResource) {
     this.name = name;
     this.resource = practitionerResource;
   }
   name: string;
-  resource: any;
+  resource: FhirResource;
 }
 
 export class Specimen {
   constructor(
     type: string, site: string, identifier: string, collected: string,
     received: string, condition: string, container: string, note: string,
-    specimenResource: any
+    specimenResource: FhirResource
   ) {
     this.type = type;
     this.site = site;
@@ -74,11 +75,11 @@ export class Specimen {
   condition: string;
   container: string;
   note: string;
-  resource: any;
+  resource: FhirResource;
 }
 
 export class LabResult {
-  constructor(test: string, value: string, date: string, specimen: string, observationResource: any) {
+  constructor(test: string, value: string, date: string, specimen: string, observationResource: FhirResource) {
     this.test = test;
     this.value = value;
     this.date = date;
@@ -89,5 +90,5 @@ export class LabResult {
   value: string; // TODO: Add additional value types.
   date: string;
   specimen: string;
-  resource: any;
+  resource: FhirResource;
 }

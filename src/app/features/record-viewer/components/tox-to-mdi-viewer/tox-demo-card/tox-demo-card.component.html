@@ -5,42 +5,42 @@
     [attr.aria-label]="'Demographics information'">
     <div class="grid-row">
       <div class="grid-col-1">
-        <record-viewer-mdi-to-edrs-viewer-content-field
+        <app-record-viewer-field
           [label]="'Date of Birth'"
-          [value]="demographics?.birthDate"
+          [value]="demographics()?.birthDate"
           appSetFhirExplorer
-          [resource]="demographics?.patientResource"
-        />
+          [resource]="demographics()?.patientResource"
+        ></app-record-viewer-field>
       </div>
       <div class="grid-col-1" aria-hidden="true">
-        <record-viewer-mdi-to-edrs-viewer-content-field
+        <app-record-viewer-field
           [label]="'Sex'"
-          [value]="demographics?.gender"
+          [value]="demographics()?.gender"
           appSetFhirExplorer
-          [resource]="demographics?.patientResource"
-        />
+          [resource]="demographics()?.patientResource"
+        ></app-record-viewer-field>
       </div>
     </div>
     <div class="grid-row">
       <div class="grid-col-1">
-        <record-viewer-mdi-to-edrs-viewer-content-field
+        <app-record-viewer-field
           [label]="'Race'"
-          [value]="demographics?.race"
+          [value]="demographics()?.race"
           appSetFhirExplorer
-          [resource]="demographics?.patientResource"
-        />
+          [resource]="demographics()?.patientResource"
+        ></app-record-viewer-field>
       </div>
       <div class="grid-col-1">
-        <record-viewer-mdi-to-edrs-viewer-content-field
+        <app-record-viewer-field
           [label]="'Ethnicity'"
-          [value]="demographics?.ethnicity"
+          [value]="demographics()?.ethnicity"
           appSetFhirExplorer
-          [resource]="demographics?.patientResource"
-        />
+          [resource]="demographics()?.patientResource"
+        ></app-record-viewer-field>
       </div>
     </div>
     <br />
-    Residence
+    <u>Residence</u>
   </div>
 
   <br />
@@ -48,54 +48,54 @@
   <div class="summary-section-grid">
     <div class="grid-row">
       <div class="grid-col-1">
-        <record-viewer-mdi-to-edrs-viewer-content-field
+        <app-record-viewer-field
           [label]="'Address Line 1'"
-          [value]="demographics?.address?.line1"
+          [value]="demographics()?.address?.line1"
           appSetFhirExplorer
-          [resource]="demographics?.patientResource"
-        />
+          [resource]="demographics()?.patientResource"
+        ></app-record-viewer-field>
       </div>
       <div class="grid-col-1">
-        <record-viewer-mdi-to-edrs-viewer-content-field
+        <app-record-viewer-field
           [label]="'Address Line 2'"
-          [value]="demographics?.address?.line2"
+          [value]="demographics()?.address?.line2"
           appSetFhirExplorer
-          [resource]="demographics?.patientResource"
-        />
+          [resource]="demographics()?.patientResource"
+        ></app-record-viewer-field>
       </div>
     </div>
     <div class="grid-row">
       <div class="grid-col-1">
-        <record-viewer-mdi-to-edrs-viewer-content-field
+        <app-record-viewer-field
           [label]="'City'"
-          [value]="demographics?.address?.city"
+          [value]="demographics()?.address?.city"
           appSetFhirExplorer
-          [resource]="demographics?.patientResource"
-        />
+          [resource]="demographics()?.patientResource"
+        ></app-record-viewer-field>
       </div>
       <div class="grid-col-1">
-        <record-viewer-mdi-to-edrs-viewer-content-field
+        <app-record-viewer-field
           [label]="'State'"
-          [value]="demographics?.address?.state"
+          [value]="demographics()?.address?.state"
           appSetFhirExplorer
-          [resource]="demographics?.patientResource"
-        />
+          [resource]="demographics()?.patientResource"
+        ></app-record-viewer-field>
       </div>
       <div class="grid-col-1">
-        <record-viewer-mdi-to-edrs-viewer-content-field
+        <app-record-viewer-field
           [label]="'Zip Code'"
-          [value]="demographics?.address?.zip"
+          [value]="demographics()?.address?.zip"
           appSetFhirExplorer
-          [resource]="demographics?.patientResource"
-        />
+          [resource]="demographics()?.patientResource"
+        ></app-record-viewer-field>
       </div>
       <div class="grid-col-1">
-        <record-viewer-mdi-to-edrs-viewer-content-field
+        <app-record-viewer-field
           [label]="'Country'"
-          [value]="demographics?.address?.country"
+          [value]="demographics()?.address?.country"
           appSetFhirExplorer
-          [resource]="demographics?.patientResource"
-        />
+          [resource]="demographics()?.patientResource"
+        ></app-record-viewer-field>
       </div>
     </div>
   </div>

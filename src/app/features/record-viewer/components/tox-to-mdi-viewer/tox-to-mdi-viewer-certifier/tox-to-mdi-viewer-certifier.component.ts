@@ -1,5 +1,5 @@
-import {Component, Input, ChangeDetectionStrategy} from '@angular/core';
-import {CertifierAndOrganization, ToxSummary} from "../../../models/tox.summary";
+import {Component, input, ChangeDetectionStrategy} from '@angular/core';
+import {CertifierAndOrganization, ToxSummary} from "../../../models/tox-summary";
 import { SetFhirExplorerDirective } from '../../../../fhir-explorer/directives/set-fhir-explorer.directive';
 import { ToxToMdiViewerGridSectionComponent } from '../tox-to-mdi-viewer-grid-section/tox-to-mdi-viewer-grid-section.component';
 
@@ -11,8 +11,8 @@ import { ToxToMdiViewerGridSectionComponent } from '../tox-to-mdi-viewer-grid-se
     imports: [SetFhirExplorerDirective, ToxToMdiViewerGridSectionComponent]
 })
 export class ToxToMdiViewerCertifierComponent {
-  @Input() certifier: CertifierAndOrganization;
-  @Input() toxSummary: ToxSummary;
+  readonly certifier = input<CertifierAndOrganization>();
+  readonly toxSummary = input<ToxSummary>();
 
   constructor() { }
 

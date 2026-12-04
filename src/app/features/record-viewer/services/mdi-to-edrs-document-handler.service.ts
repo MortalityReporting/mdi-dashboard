@@ -1,5 +1,5 @@
 import {Inject, Injectable} from '@angular/core';
-import {combineLatest, map, mergeMap, Observable, skipWhile} from "rxjs";
+import {forkJoin, map, Observable, switchMap} from "rxjs";
 import {
   Autopsy,
   CaseSummary,
@@ -9,8 +9,8 @@ import {
   Circumstances,
   Demographics,
   Jurisdiction
-} from "../models/case.summary";
-import {Author, CaseHeader} from "../models/case.header";
+} from "../models/case-summary";
+import {Author, CaseHeader} from "../models/case-header";
 import {
   Address,
   BundleHelperService,
@@ -22,7 +22,7 @@ import {
 import {ToxRecordStub} from "../models/tox-record-stub";
 import {FHIRProfileConstants} from "../../../providers/fhir-profile-constants";
 import {TrackingNumberExtension, TrackingNumberType} from "../../fhir-mdi-library";
-import {MdiToEdrsRecord} from "../models/mdiToEdrsRecord";
+import {MdiToEdrsRecord} from "../models/mdi-to-edrs-record";
 import {AppConstants} from "../../../providers/app-constants";
 
 
@@ -33,10 +33,6 @@ export class MdiToEdrsDocumentHandlerService {
 
   public defaultString: string = this.appConstants.VALUE_NOT_FOUND;
 
-  // TODO: Refactor this in conjunction with directives.
-  private currentDocumentBundle: any;
-  private currentCompositionResource: any;
-
   constructor(
     private terminologyService: TerminologyHandlerService,
     private fhirHelper: FhirHelperService,
@@ -46,55 +42,46 @@ export class MdiToEdrsDocumentHandlerService {
     @Inject('fhirProfiles') public fhirProfiles: FHIRProfileConstants
   ) {}
 
-  setDocumentBundle(documentBundle){
-    this.currentDocumentBundle = documentBundle;
-  }
+  /**
+   * Loads the Composition once, then requests its document bundle and related
+   * toxicology reports in parallel. The returned observable contains no shared
+   * mutable request state, so concurrent record loads cannot overwrite one
+   * another.
+   */
+  getRecord(subjectId: string): Observable<MdiToEdrsRecord> {
+    return this.fetchComposition(subjectId).pipe(
+      switchMap(composition => {
+        const mdiCaseNumber = this.fhirHelper.getTrackingNumber(composition);
 
-  setCurrentDocumentBundle(documentBundle){
-    this.currentDocumentBundle = documentBundle;
-  }
-
-  setCurrentCompositionResource(compositionResource){
-    this.currentCompositionResource = compositionResource;
-  }
-
-  clearObservablesAndCashedData(){
-    this.setCurrentCompositionResource(null);
-    this.setCurrentDocumentBundle(null);
-    this.setDocumentBundle(null);
-  }
-
-  getRecord(subjectId: string): Observable<any> {
-    const composition$ = this.fetchComposition(subjectId);
-    const documentBundle$ = composition$.pipe(
-      mergeMap((composition: any) => {
-        return this.fetchDocumentBundle(composition?.['id']);
+        // Both dependent requests use the same Composition and do not depend
+        // on each other, so forkJoin avoids serializing their network calls.
+        return forkJoin({
+          documentBundle: this.fetchDocumentBundle(composition?.['id']),
+          relatedToxicology: this.getRelatedToxicologyReports(mdiCaseNumber)
+        }).pipe(
+          map(({documentBundle, relatedToxicology}) =>
+            this.buildRecord(composition, documentBundle, relatedToxicology)
+          )
+        );
       })
     );
-    const relatedToxicology$ = composition$.pipe(
-      mergeMap(composition => {
-        const mdiCaseNumber = this.fhirHelper.getTrackingNumber(composition);
-        return this.getRelatedToxicologyReports(mdiCaseNumber);
-      }));
-    return combineLatest([composition$, documentBundle$, relatedToxicology$]).pipe(
-      skipWhile(combinedResults => combinedResults.some(result => result === undefined)),
-      map(combinedResults => {
-        const composition = combinedResults[0];
-        const mdiCaseNumber = this.fhirHelper.getTrackingNumber(composition);
-        const documentBundle = combinedResults[1];
-        const relatedToxicology = combinedResults[2];
-        const patient = this.bundleHelper.findSubjectInBundle(composition, documentBundle);
-        const caseHeader = this.createCaseHeader(documentBundle, patient, composition);
-        const caseSummary = this.createCaseSummary(documentBundle, patient, composition);
-        const record = new MdiToEdrsRecord(
-          caseHeader,
-          caseSummary,
-          composition['id'],
-          mdiCaseNumber,
-          documentBundle,
-          relatedToxicology);
-        return record;
-      }))
+  }
+
+  /** Builds the view model from already-loaded resources without changing service state. */
+  private buildRecord(composition: any, documentBundle: any, relatedToxicology: ToxRecordStub[]): MdiToEdrsRecord {
+    const mdiCaseNumber = this.fhirHelper.getTrackingNumber(composition);
+    const patient = this.bundleHelper.findSubjectInBundle(composition, documentBundle);
+    const caseHeader = this.createCaseHeader(documentBundle, patient, composition);
+    const caseSummary = this.createCaseSummary(documentBundle, patient, composition);
+
+    return new MdiToEdrsRecord(
+      caseHeader,
+      caseSummary,
+      composition['id'],
+      mdiCaseNumber,
+      documentBundle,
+      relatedToxicology
+    );
   }
 
   private fetchComposition(subjectId: string): Observable<any> {
@@ -185,7 +172,7 @@ export class MdiToEdrsDocumentHandlerService {
 
     summary.documentBundleResource = documentBundle;
 
-    const certifierId = this.currentCompositionResource?.author?.[0]?.reference;
+    const certifierId = compositionResource?.author?.[0]?.reference;
     summary.certifierResource = this.bundleHelper.findResourceByFullUrl(documentBundle, certifierId);
 
     return summary;
@@ -254,7 +241,7 @@ export class MdiToEdrsDocumentHandlerService {
 
     let jurisdiction: Jurisdiction = new Jurisdiction();
     let jurisdictionSection = this.getSection(compositionResource, "jurisdiction");
-    let observation = this.findJurisdictionObservation(documentBundle, compositionResource, jurisdictionSection);
+    let observation = this.findJurisdictionObservation(documentBundle, jurisdictionSection);
 
     let typeOfDeathLocationComponent = this.fhirHelper.findObservationComponentByCode(observation, "58332-8");
     let pronouncedDateTimeComponent = this.fhirHelper.findObservationComponentByCode(observation, "80616-6");
@@ -379,7 +366,7 @@ export class MdiToEdrsDocumentHandlerService {
     return autopsy;
   }
 
-  findJurisdictionObservation(documentBundle: any = this.currentDocumentBundle, compositionResource: any, jurisdictionSection: any): any {
+  findJurisdictionObservation(documentBundle: any, jurisdictionSection: any): any {
     let id = (jurisdictionSection?.entry?.find((entry: any) => entry.reference.startsWith("Observation")))?.reference || undefined;
     return this.bundleHelper.findResourceByFullUrl(documentBundle, id);
   }
@@ -388,7 +375,7 @@ export class MdiToEdrsDocumentHandlerService {
   // Get Sections
   // -------------------------
 
-  getSection(compositionResource: any = this.currentCompositionResource, sectionName: string): any {
+  getSection(compositionResource: any, sectionName: string): any {
     // console.log(compositionResource);
     return compositionResource.section.find((section: any) => section.code.coding.some((coding: any) => coding.code === sectionName));
   }

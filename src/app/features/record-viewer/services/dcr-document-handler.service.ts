@@ -1,6 +1,6 @@
 import {Inject, Injectable} from '@angular/core';
 import {Observable} from "rxjs";
-import {Address, BundleHelperService, FhirClientService, FhirHelperService,} from "../../fhir-util";
+import {Address, Bundle, BundleHelperService, FhirClientService, FhirHelperService,} from "../../fhir-util";
 import {map} from "rxjs/operators";
 import {FHIRProfileConstants} from "../../../providers/fhir-profile-constants";
 import {TrackingNumberType} from "../../fhir-mdi-library";
@@ -8,7 +8,7 @@ import {
   CaseAdminInfo,
   CremationClearanceInfo,
   DcrGridDTO,
-  DcrHeader, DcrSummary,
+  DcrHeader, DcrRecord, DcrSummary,
   DeathInvestigation,
   FuneralHome,
   PlaceOfDeath, SignatureBlock, SignedBy
@@ -17,7 +17,7 @@ import {MdiToEdrsDocumentHandlerService} from "./mdi-to-edrs-document-handler.se
 import {PatientNameReturn} from "../../fhir-util/services/fhir-helper.service";
 import {AppConstants} from "../../../providers/app-constants";
 
-export interface Parameters{
+export interface Parameters {
   name: string;
   valueString?: string;
   valueDateTime?: string;
@@ -39,13 +39,14 @@ export class DcrDocumentHandlerService {
     private mdiToEdrsDocumentHandlerService: MdiToEdrsDocumentHandlerService,
     private appConstants: AppConstants,
     @Inject('fhirProfiles') public fhirProfiles: FHIRProfileConstants
-  ) { }
+  ) {
+  }
 
 
   getRecords(): Observable<DcrGridDTO[]> {
     return this.fhirClient.read('Composition', '$dcr-message').pipe(
       map((record: any) => {
-        if(!record.entry){
+        if (!record.entry) {
           return [];
         }
         const result = record.entry.map(documentBundle => {
@@ -58,7 +59,7 @@ export class DcrDocumentHandlerService {
     )
   }
 
-  getById(id: string): Observable<any> {
+  getById(id: string): Observable<DcrRecord> {
     return this.fhirClient.read(`Composition/${id}`, '$dcr-message').pipe(
       map((record: any) => {
         const documentBundleList = record.entry[1].resource;
@@ -82,7 +83,15 @@ export class DcrDocumentHandlerService {
           signatureBlock: signatureBlock,
         };
         const dcrGridDTO: DcrGridDTO = this.constructDcrGridDto(documentBundleList);
-        const result = {resource: record, dcrSummary: dcrSummary, dcrGridDTO: dcrGridDTO};
+        const result: DcrRecord = {
+          workflow: 'dcr',
+          header: dcrHeader,
+          summary: dcrSummary,
+          source: record as Bundle,
+          resource: record as Bundle,
+          dcrSummary,
+          dcrGridDTO
+        };
         return result;
       })
     )
@@ -94,7 +103,7 @@ export class DcrDocumentHandlerService {
     const fullName: string = this.fhirHelper.getOfficialName(patientResource);
 
     const composition = this.bundleHelper.findResourceByProfileName(documentBundleList, this.fhirProfiles.DCR.Dcr_composition);
-    const dcrCaseNumber = this.fhirHelper.getTrackingNumber(composition,  TrackingNumberType.Dcr);
+    const dcrCaseNumber = this.fhirHelper.getTrackingNumber(composition, TrackingNumberType.Dcr);
 
     const deathDateResource = this.bundleHelper.findResourceByProfileName(documentBundleList, this.fhirProfiles.VRDR.Obs_DeathDate);
     const deathDate = deathDateResource?.valueDateTime || this.defaultString;
@@ -103,27 +112,33 @@ export class DcrDocumentHandlerService {
       fullName: fullName,
       reportDate: deathDate,
       dcrCaseNumber: dcrCaseNumber,
+      recordDate: deathDate,
+      caseNumber: {
+        value: dcrCaseNumber,
+        type: TrackingNumberType.Dcr
+      }
     }
     return header;
   }
 
-  private generateDeathInvestigation(documentBundleList: any) : DeathInvestigation{
+  private generateDeathInvestigation(documentBundleList: any): DeathInvestigation {
     const deathDateResource = this.bundleHelper.findResourceByProfileName(documentBundleList, this.fhirProfiles.VRDR.Obs_DeathDate);
-    if(!deathDateResource){
+    if (!deathDateResource) {
       return null;
     }
     const component = deathDateResource.component.find(component => component.code.coding.find(coding => coding.code === "58332-8"));
-    const type =  component.valueCodeableConcept.text || component?.valueCodeableConcept?.coding?.[0]?.display;
+    const type = component.valueCodeableConcept.text || component?.valueCodeableConcept?.coding?.[0]?.display;
     const placeOfDeath = this.generatePlaceOfDeath(documentBundleList);
     const result = {
       dateTimeOfDeath: deathDateResource?.valueDateTime || this.defaultString,
-      resource: deathDateResource ,
-      placeOfDeath:placeOfDeath,
-      type: type || this.defaultString };
+      resource: deathDateResource,
+      placeOfDeath: placeOfDeath,
+      type: type || this.defaultString
+    };
     return result;
   }
 
-  private generatePlaceOfDeath(documentBundleList: any): PlaceOfDeath{
+  private generatePlaceOfDeath(documentBundleList: any): PlaceOfDeath {
     const deathLocationResource = this.bundleHelper.findResourceByProfileName(documentBundleList, this.fhirProfiles.VRDR.Loc_DeathLocation);
 
     const type = this.defaultString;
@@ -131,12 +146,19 @@ export class DcrDocumentHandlerService {
     const addressText = deathLocationResource?.['address']?.text;
     const facility = this.defaultString;
     const facilityName = deathLocationResource?.name || this.defaultString;
-    return {type: type, address: address, addressText: addressText, facility: facility, facilityName: facilityName, resource: deathLocationResource};
+    return {
+      type: type,
+      address: address,
+      addressText: addressText,
+      facility: facility,
+      facilityName: facilityName,
+      resource: deathLocationResource
+    };
   }
 
   private generateCremationClearanceInfo(documentBundleList: any): CremationClearanceInfo {
     let organizationResource = this.bundleHelper.findResourceByProfileName(documentBundleList, this.fhirProfiles.VRDR.Org_Funeral_Home);
-    if(!organizationResource) {
+    if (!organizationResource) {
       return null;
     }
     const address = new Address(organizationResource);
@@ -145,19 +167,19 @@ export class DcrDocumentHandlerService {
     return {resource: organizationResource, funeralHome: funeralHome};
   }
 
-  private generateCaseAdminInfo(documentBundleList: any): CaseAdminInfo | null{
+  private generateCaseAdminInfo(documentBundleList: any): CaseAdminInfo | null {
     let practitionerResource = this.bundleHelper.findResourceByProfileName(documentBundleList, this.fhirProfiles.DCR.Dcr_core_practitioner)
       || this.bundleHelper.findResourceByProfileName(documentBundleList, this.fhirProfiles.USCore.USCorePractitioner);
 
-    if(!practitionerResource){
+    if (!practitionerResource) {
       return null;
     }
-    const name  = this.fhirHelper.getOfficialName(practitionerResource) || this.defaultString;
-    const email = practitionerResource.telecom.find(el=> el.system == 'email')?.value || this.defaultString;
+    const name = this.fhirHelper.getOfficialName(practitionerResource) || this.defaultString;
+    const email = practitionerResource.telecom.find(el => el.system == 'email')?.value || this.defaultString;
     return {name: name, resource: practitionerResource, email: email};
   }
 
-  private constructDcrGridDto(documentBundleList: any): DcrGridDTO  {
+  private constructDcrGridDto(documentBundleList: any): DcrGridDTO {
 
     const patientResource = this.bundleHelper.findResourceByProfileName(documentBundleList, this.fhirProfiles.USCore.USCorePatient);
     const firstName = this.fhirHelper.getOfficialName(patientResource, PatientNameReturn.firstonly) || this.defaultString;
@@ -173,10 +195,16 @@ export class DcrDocumentHandlerService {
     let organizationResource = this.bundleHelper.findResourceByProfileName(documentBundleList, this.fhirProfiles.VRDR.Org_Funeral_Home);
     const funeralHomeName = organizationResource?.name || this.defaultString;
 
-      // TODO uncomment when we know how to use gender/sex fields per the CDC guidelines. Note that gender should come from Sex at Death
+    // TODO uncomment when we know how to use gender/sex fields per the CDC guidelines. Note that gender should come from Sex at Death
     //return {firstName: firstName, lastName: lastName, deathDate: deathDate, gender: gender, recordId: recordId, funeralHomeName: funeralHomeName};
 
-    return {firstName: firstName, lastName: lastName, deathDate: deathDate, recordId: recordId, funeralHomeName: funeralHomeName};
+    return {
+      firstName: firstName,
+      lastName: lastName,
+      deathDate: deathDate,
+      recordId: recordId,
+      funeralHomeName: funeralHomeName
+    };
   }
 
   private generateSignatureBlock(documentBundleList: any): SignatureBlock | null {
@@ -190,11 +218,17 @@ export class DcrDocumentHandlerService {
     const signedByPractitionerResource = this.bundleHelper.findResourceByFullUrl(documentBundleList, signatureData?.who?.reference);
     const signedByName = this.fhirHelper.getOfficialName(signedByPractitionerResource, PatientNameReturn.fullname) || this.defaultString;
     const signedBy: SignedBy = {resource: signedByPractitionerResource, name: signedByName};
-    return {resource: documentBundleList, signatureStr: signatureStr, dateTime: dateTime, fileFormat: fileFormat, signedBy: signedBy};
+    return {
+      resource: documentBundleList,
+      signatureStr: signatureStr,
+      dateTime: dateTime,
+      fileFormat: fileFormat,
+      signedBy: signedBy
+    };
   }
 
-  submitForm(data: Parameters[]):Observable<any> {
-    const parametersResource = { resourceType: "Parameters", parameter: data };
-    return this.fhirClient.create('Parameters' , parametersResource);
+  submitForm(data: Parameters[]): Observable<any> {
+    const parametersResource = {resourceType: "Parameters", parameter: data};
+    return this.fhirClient.create('Parameters', parametersResource);
   }
 }

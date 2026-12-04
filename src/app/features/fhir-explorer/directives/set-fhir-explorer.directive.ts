@@ -1,13 +1,13 @@
-import {Directive, HostListener, Input} from '@angular/core';
+import {Directive, HostListener, input} from '@angular/core';
 import {BundleHelperService} from "../../fhir-util";
 import {FhirExplorerService} from "../services/fhir-explorer.service";
 
 @Directive({ selector: '[appSetFhirExplorer]' })
 export class SetFhirExplorerDirective {
-  @Input() bundle: any;
-  @Input() profile: string;
-  @Input() resourceId: string;
-  @Input() resource: any;
+  readonly bundle = input<any>();
+  readonly profile = input<string>();
+  readonly resourceId = input<string>();
+  readonly resource = input<any>();
 
   /**
    * Priority order:
@@ -15,22 +15,23 @@ export class SetFhirExplorerDirective {
    * 2. bundle + Id - Resource is found in the bundle by ID.
    * 3. bundle + profile - SINGLETON PROFILES ONLY - Resource is found in the bundle by Profile.
    * **/
-  @HostListener('click', ['$event']) onClick(event: any) {
-    if (this.resource) {
-      this.fhirExplorerService.setSelectedFhirResource(this.resource);
+  @HostListener('click') onClick() {
+    if (this.resource()) {
+      this.fhirExplorerService.setSelectedFhirResource(this.resource());
     }
-    else if (!this.bundle) {
+    else if (!this.bundle()) {
       throw new Error(`Bundle input required if passing [resourceId] or [profile].`)
     }
-    else if (this.resourceId) {
-      this.fhirExplorerService.setSelectedFhirResource(this.bundleHelper.findResourceByFullUrl(this.bundle, this.resourceId));
+    else if (this.resourceId()) {
+      this.fhirExplorerService.setSelectedFhirResource(this.bundleHelper.findResourceByFullUrl(this.bundle(), this.resourceId()));
     }
-    else if (this.profile) {
-      this.fhirExplorerService.setSelectedFhirResource(this.bundleHelper.findResourceByProfileName(this.bundle, this.profile));
+    else if (this.profile()) {
+      this.fhirExplorerService.setSelectedFhirResource(this.bundleHelper.findResourceByProfileName(this.bundle(), this.profile()));
     }
     else {
       throw new Error(`Missing inputs. Possible Combinations: [resource], [resourceId] + [bundle], [profile] + [bundle].`)
     }
+
   }
 
   constructor(private fhirExplorerService: FhirExplorerService,
