@@ -1,4 +1,13 @@
-import {Component, ElementRef, Inject, ViewChild, ChangeDetectionStrategy} from '@angular/core';
+import {
+  afterEveryRender,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  ElementRef,
+  Inject,
+  signal,
+  ViewChild
+} from '@angular/core';
 import {MatButton} from "@angular/material/button";
 import {MatIcon} from "@angular/material/icon";
 import {ModuleHeaderConfig} from "../../../../../providers/module-header-config";
@@ -8,6 +17,11 @@ import JSZip, {file} from "jszip";
 import {FileSizePipe} from "../../pipes/file-size.pipe";
 import {FilenameShortenerPipe} from "../../pipes/filename-shortener.pipe";
 import {FileTypePipe} from "../../pipes/file-type.pipe";
+
+interface RejectedFile {
+  name: string;
+  reason: string;
+}
 
 
 export interface MultiFileUploadDialogData {
@@ -33,10 +47,11 @@ export interface MultiFileUploadDialogData {
 })
 export class MultiFileUploadComponent {
   @ViewChild('attachments') attachment: ElementRef;
+  @ViewChild('filesContainer') filesContainer?: ElementRef<HTMLDivElement>;
   private fileTypePipe: FileTypePipe = new FileTypePipe();
   constructor(
     @Inject('workflowSimulatorConfig') public config: ModuleHeaderConfig,
-    @Inject(MAT_DIALOG_DATA) public data: {
+  @Inject(MAT_DIALOG_DATA) public data: {
       registrationId: string,
       userId: string,
       eventItemLinkId: string,
@@ -45,48 +60,100 @@ export class MultiFileUploadComponent {
     },
     private dialogRef: MatDialogRef<any>,
   ) {
+    afterEveryRender({
+      write: () => {
+        if (!this.shouldScrollFileList()) {
+          return;
+        }
+
+        this.shouldScrollFileList.set(false);
+        this.scrollFileListToBottom();
+      },
+    });
   }
 
-  fileList: File[] = [];
+  readonly fileList = signal<File[]>([]);
   MAX_TOTAL_SIZE: number = 2*(1024 * 1024);
   readonly ALLOWED_FILE_TYPES : string[] = [
     "zip", "pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "rtf", "txt", "png", "jpg", "jpeg"
   ]
-  totalFileSize = 0;
+  readonly totalFileSize = computed(() =>
+    this.fileList().reduce((total, file) => total + file.size, 0)
+  );
+  readonly rejectedFiles = signal<RejectedFile[]>([]);
+  private readonly shouldScrollFileList = signal(false);
 
-  getTotalFileSize(fileList: File[]) {
-    if (!fileList || fileList.length === 0) {
-      return 0;
-    }
-    return fileList.reduce((acc, file) => acc + file.size, 0);
-  }
-
-  setTotalFileSize(){
-    this.totalFileSize = this.fileList.reduce((acc, file) => acc + file.size, 0);
-  }
-
-  onFileChanged(event: any) {
-    Array.from(event.target.files).forEach(selectedFile => {
-      if (!this.fileList.some(file => file.name === (selectedFile as File).name)) {
-        this.fileList.push(selectedFile as File);
-        this.setTotalFileSize();
-      }
-    });
+  onFileChanged(event: Event) {
+    const input = event.target as HTMLInputElement;
+    this.addFiles(Array.from(input.files ?? []));
+    input.value = '';
   }
 
   removeSelectedFile(index: number) {
-    // Delete the item from fileNames list
-    this.fileList.splice(index, 1);
-    // delete file from FileList
-    this.fileList.splice(index, 1);
-    this.setTotalFileSize();
+    // Remove the selected item from the local list.
+    this.fileList.update(files => files.filter((_, fileIndex) => fileIndex !== index));
   }
 
   selectFiles(incomingFiles: File[]) {
-    //TODO handle incorrect file types and file size here. Need clear requirements to implement
-    this.fileList = [...this.fileList, ...incomingFiles];
-    console.log(this.fileList[0]);
-    this.setTotalFileSize();
+    this.addFiles(incomingFiles);
+  }
+
+  private addFiles(incomingFiles: File[]) {
+    const rejectedFiles: RejectedFile[] = [];
+    const acceptedFiles: File[] = [];
+
+    for (const file of incomingFiles) {
+      const invalidExtension = this.fileTypePipe.transform(file, this.ALLOWED_FILE_TYPES);
+      if (invalidExtension != null) {
+        rejectedFiles.push({
+          name: file.name,
+          reason: `${invalidExtension} is not a supported file type`,
+        });
+        continue;
+      }
+      if (file.size >= this.MAX_TOTAL_SIZE) {
+        rejectedFiles.push({
+          name: file.name,
+          reason: 'At or above the 2 MB limit',
+        });
+        continue;
+      }
+      if (!this.fileList().some(existingFile => existingFile.name === file.name)
+        && !acceptedFiles.some(acceptedFile => acceptedFile.name === file.name)) {
+        acceptedFiles.push(file);
+      }
+    }
+
+    if (rejectedFiles.length > 0) {
+      this.rejectedFiles.update(existingFiles => {
+        const combinedFiles = [...existingFiles, ...rejectedFiles];
+        return Array.from(
+          new Map(combinedFiles.map(rejectedFile => [
+            `${rejectedFile.name}:${rejectedFile.reason}`,
+            rejectedFile,
+          ])).values()
+        );
+      });
+    }
+
+    if (acceptedFiles.length === 0) {
+      return;
+    }
+
+    this.fileList.update(files => [...files, ...acceptedFiles]);
+    this.shouldScrollFileList.set(true);
+  }
+
+  private scrollFileListToBottom() {
+    const container = this.filesContainer?.nativeElement;
+    if (!container) {
+      return;
+    }
+
+    container.scrollTo({
+      top: container.scrollHeight,
+      behavior: 'smooth',
+    });
   }
 
   async zipFiles(fileList: File[], archiveName: string): Promise<File> {
@@ -97,23 +164,26 @@ export class MultiFileUploadComponent {
   }
 
   onUploadFiles(){
-    this.fileList = this.fileList.filter(file => this.fileTypePipe.transform(file, this.ALLOWED_FILE_TYPES) == null);
-    if(this.MAX_TOTAL_SIZE < this.getTotalFileSize(this.fileList)){
+    this.fileList.update(files =>
+      files.filter(file => this.fileTypePipe.transform(file, this.ALLOWED_FILE_TYPES) == null)
+    );
+    if(this.MAX_TOTAL_SIZE < this.totalFileSize()){
       console.warn("Max file size is exceeded. Cannot upload files.");
       return;
     }
-    else if(this.fileList.length == 0){
+    else if(this.fileList().length == 0){
       console.warn("No files selected for upload");
       return;
     }
     else {
-      this.zipFiles(this.fileList, 'archive.zip') //we can append to the name whatever we want and pass it to dialog data
+      this.zipFiles(this.fileList(), 'archive.zip') //we can append to the name whatever we want and pass it to dialog data
         .then(archive => this.dialogRef.close({file: archive}))
     }
   }
 
   onClose() {
-    this.fileList = [];
+    this.fileList.set([]);
+    this.rejectedFiles.set([]);
     this.dialogRef.close();
   }
 

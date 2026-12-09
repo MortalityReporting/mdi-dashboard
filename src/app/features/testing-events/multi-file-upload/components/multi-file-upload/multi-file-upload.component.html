@@ -1,55 +1,130 @@
-<div class="multi-file-wrapper" dragAndDrop (onFileDropped)="selectFiles($event)">
-  <div class="info-text">Drag and drop the file(s) here or click on "Browse Files".</div>
-  <div class="files-scrollable-container">
-    @for (file of fileList; track file.name; let index = $index; ) {
-      <div class="line-item">
-        <div class="file-name-and-size">
-          <div class="filename">{{ file.name | filenameShortener:30 }}</div>
-          <div class="filesize">{{ file.size | fileSize }}</div>
+<div class="multi-file-wrapper" dragAndDrop (onFileDropped)="selectFiles($event)"
+     role="dialog" aria-modal="true" aria-labelledby="multi-file-upload-title">
+  <header class="modal-header">
+    <div class="modal-heading">
+      <h2 id="multi-file-upload-title">Upload documents</h2>
+      <p>Select one or more supported files to upload.</p>
+    </div>
+    <button type="button" class="close-button" aria-label="Close upload dialog"
+            (click)="onClose()">
+      <mat-icon aria-hidden="true">close</mat-icon>
+    </button>
+  </header>
+
+  <div class="modal-body">
+    <div class="dropzone" role="group" aria-describedby="dropzone-help">
+      <div class="dropzone-icon" aria-hidden="true">
+        <mat-icon aria-hidden="true">upload_file</mat-icon>
+      </div>
+      <strong>Drop files here or browse from your device</strong>
+      <span id="dropzone-help">PDF, DOCX, XLSX, PPTX, TXT, ZIP, PNG, JPG · 2 MB total maximum</span>
+      <button mat-stroked-button type="button" class="browse-button"
+              (click)="fileInput.click()">
+        Browse files
+      </button>
+    </div>
+
+    @if (rejectedFiles().length > 0) {
+      <div class="rejected-files" role="status" aria-live="polite">
+        <mat-icon aria-hidden="true">info_outline</mat-icon>
+        <div class="rejected-files-copy">
+          <strong>Some files were not added.</strong>
+          <div class="rejected-files-list">
+            @for (rejectedFile of rejectedFiles(); track rejectedFile.name) {
+              <span>{{ rejectedFile.name }} — {{ rejectedFile.reason }}</span>
+            }
+          </div>
+          <span>Supported: PDF, DOCX, XLSX, PPTX, TXT, ZIP, PNG, JPG. Maximum file size: 2 MB.</span>
         </div>
-        <button mat-stroked-button class="action-button" (click)="removeSelectedFile(index)">
-          <mat-icon class="centered-button-icon">close</mat-icon>
+        <button mat-stroked-button type="button" class="dismiss-rejected-button" (click)="rejectedFiles.set([])">
+          Dismiss
         </button>
       </div>
-      @if (file | fileType: ALLOWED_FILE_TYPES; as invalidExtension) {
-        <div class="invalid-file danger-color">{{ invalidExtension }} is not a valid file type and will be
-          submitted.
+    }
+
+    @if (fileList().length > 0) {
+      <div class="files-heading">
+        <h3>Selected files <span class="file-count">{{ fileList().length }}</span></h3>
+        <span class="files-heading-hint">Remove any file you do not want to submit.</span>
+      </div>
+    }
+
+    <div #filesContainer class="files-scrollable-container" role="list" aria-live="polite">
+      @for (file of fileList(); track file.name; let index = $index) {
+        <div class="line-item" role="listitem">
+          <div class="file-icon" aria-hidden="true">
+            <mat-icon>description</mat-icon>
+          </div>
+          <div class="file-name-and-size">
+            <div class="filename" [title]="file.name">{{ file.name | filenameShortener:30 }}</div>
+            <div class="filesize">{{ file.size | fileSize }}</div>
+          </div>
+          <div class="file-status" aria-hidden="true">
+            @if (file | fileType: ALLOWED_FILE_TYPES; as invalidExtension) {
+              <span class="file-status-invalid">Review</span>
+            } @else if (file.size >= MAX_TOTAL_SIZE) {
+              <span class="file-status-invalid">Review</span>
+            } @else {
+              <span class="file-status-ready">Ready</span>
+            }
+          </div>
+          <button type="button" class="remove-button" [attr.aria-label]="'Remove ' + file.name"
+                  (click)="removeSelectedFile(index)">
+            <mat-icon aria-hidden="true">close</mat-icon>
+          </button>
         </div>
+        @if (file | fileType: ALLOWED_FILE_TYPES; as invalidExtension) {
+          <div class="invalid-file danger-color" role="alert">
+            <mat-icon aria-hidden="true">error_outline</mat-icon>
+            <span>{{ invalidExtension }} is not supported and will be skipped during upload.</span>
+          </div>
+        }
+        @if (file.size >= MAX_TOTAL_SIZE) {
+          <div class="invalid-file danger-color" role="alert">
+            <mat-icon aria-hidden="true">error_outline</mat-icon>
+            <span>This file is too large and cannot be uploaded.</span>
+          </div>
+        }
+      } @empty {
+        <div class="empty-state">Your selected files will appear here.</div>
       }
-      @if (file.size >= MAX_TOTAL_SIZE) {
-        <div class="invalid-file danger-color">This file is too large and cannot be uploaded.</div>
-      }
+    </div>
+
+    @if (fileList().length > 0) {
+      <div class="upload-summary" [class.upload-summary-invalid]="totalFileSize() >= MAX_TOTAL_SIZE">
+        <div><span class="summary-label">Total size</span> <strong>{{ totalFileSize() | fileSize }}</strong></div>
+        <div class="summary-limit">
+          @if (totalFileSize() >= MAX_TOTAL_SIZE) {
+            <span class="danger-color">Total maximum exceeded</span>
+          } @else {
+            Maximum size is {{ MAX_TOTAL_SIZE | fileSize }}
+          }
+        </div>
+      </div>
     }
   </div>
-  @if (fileList.length > 0) {
-    <div class="info">
-      <div>Total Size: {{ totalFileSize | fileSize }}</div>
-      <div class="hint">
-        @if (totalFileSize >= MAX_TOTAL_SIZE) {
-          <span class="danger-color">You have exceeded the total maximum size of {{ MAX_TOTAL_SIZE | fileSize }}</span>
-        } @else {
-          Maximum size is {{ MAX_TOTAL_SIZE | fileSize }}
-        }
-      </div>
-    </div>
-  }
-  <div class="actions">
-    <button mat-stroked-button class="action-button" (click)="fileInput.click()">Browse Files</button>
-    <button mat-stroked-button class="action-button" (click)="onUploadFiles()"
-            [disabled]="fileList.length == 0 || totalFileSize >= MAX_TOTAL_SIZE">
-      <mat-icon class="centered-button-icon">upload</mat-icon>
-    </button>
-    <button mat-stroked-button class="action-button" (click)="onClose()">
-      <mat-icon class="centered-button-icon">close</mat-icon>
-    </button>
-    <input
-      style="display: none"
-      #attachments
-      type="file"
-      (change)="onFileChanged($event)"
-      #fileInput
-      multiple
-    />
-  </div>
 
+  <footer class="modal-footer">
+    <p class="status-message" aria-live="polite">
+      @if (fileList().length === 0) {
+        No files selected yet.
+      } @else if (totalFileSize() >= MAX_TOTAL_SIZE) {
+        Reduce the selection before uploading.
+      } @else {
+        {{ fileList().length }} file{{ fileList().length === 1 ? '' : 's' }} ready to upload.
+      }
+    </p>
+    <div class="actions">
+      <button mat-stroked-button type="button" class="cancel-button" (click)="onClose()">Cancel</button>
+      <button mat-stroked-button type="button" class="upload-button" (click)="onUploadFiles()"
+              [disabled]="fileList().length === 0 || totalFileSize() >= MAX_TOTAL_SIZE">
+        Upload files
+        <mat-icon aria-hidden="true">upload</mat-icon>
+      </button>
+    </div>
+  </footer>
+
+  <input class="file-input" #attachments type="file" (change)="onFileChanged($event)" #fileInput multiple
+         accept=".zip,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.rtf,.txt,.png,.jpg,.jpeg"
+         aria-label="Choose files to upload" />
 </div>

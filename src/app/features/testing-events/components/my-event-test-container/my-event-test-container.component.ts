@@ -80,8 +80,8 @@ export class MyEventTestContainerComponent {
     const dialogRef = this.dialog.open(MultiFileUploadComponent,
       {
         width: "512px",
-        minHeight: "120px",
-        maxHeight: "420px",
+        minHeight: "min(500px, calc(100vh - 48px))",
+        maxHeight: "calc(100vh - 32px)",
       });
     dialogRef.afterClosed().pipe(
       filter((result: any) => result?.file !== undefined)
