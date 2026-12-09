@@ -51,7 +51,6 @@ export class AdminPanelComponent implements OnInit {
       private utilsService: UtilsService) {
 
     this.userProfileManager.currentUser$.subscribe({next: value => {this.currentUser = value;}});
-    this.userProfileManager.getAllUsers().subscribe();
   }
   ngOnInit(): void {
     let adminPanelData$ = this.refreshTrigger$.pipe(

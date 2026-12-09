@@ -91,8 +91,15 @@ export class MyEventTestContainerComponent {
   }
 
   startUpload(file: File) {
+    const eventId = this.currentEvent?.fhirId;
+    const testId = this.registrationDisplayItem?.linkId;
+    if (!eventId || !testId) {
+      this.utilsService.showErrorMessage("Unable to identify the event or test for this upload");
+      return;
+    }
+
     this.isUploading.set(true);
-    const upload$ = this.eventManager.uploadDocument(file, this.currentEvent.machineReadableName);
+    const upload$ = this.eventManager.uploadDocument(file, eventId, testId);
     upload$.pipe(
       finalize(() => this.isUploading.set(false))
     ).subscribe({
@@ -101,27 +108,15 @@ export class MyEventTestContainerComponent {
           return;
         }
         this.utilsService.showSuccessMessage("The file was uploaded successfully");
-        const attachment = `${value['body']['bucket']}/${value['body']['filename']}`
-        this.onUpdateStatus(TestStatusCodes.reviewPending, attachment)
+        // Keep the returned filename as informational metadata only. Downloads
+        // use the stable event, test, and user identifiers instead.
+        this.onUpdateStatus(TestStatusCodes.reviewPending, value.body?.filename)
       },
       error: err => {
         this.utilsService.showErrorMessage("An error occurred while attempting to upload the file to the server");
         console.error(err)
       }
     })
-    // this.eventManager.uploadDocument(file, this.userId, this.currentRegistration.id).pipe(
-    //   mergeMap( (documentReference: any) => {
-    //       console.log(documentReference)
-    //       //const update$ = this.eventManager.updateTestStatus(this.data.eventItemLinkId, TestStatus.reviewPending, documentReference)
-    //       //return update$;
-    //       return documentReference;
-    //     }
-    //   )
-    // ).subscribe({
-    //   next: value => {
-    //     console.log(value);
-    //   }
-    // })
   }
 
   onUpdateStatus(status: any, attachment?: string) {
