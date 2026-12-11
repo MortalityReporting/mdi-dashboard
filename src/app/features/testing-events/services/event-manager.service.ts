@@ -85,7 +85,6 @@ export class EventManagerService {
         }]
     }
     //registration.updateStatus(linkId, newStatus); // TODO: Figure out why this method doesn't work.
-    console.log(registration);
     return this.fhirClient.update("QuestionnaireResponse", registration);
   }
 

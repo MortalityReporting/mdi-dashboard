@@ -183,8 +183,11 @@ export class DecedentRecordsGridComponent implements OnInit {
     this.getDecedentRecords(this.currentPage, this.pageSize);
   }
 
-  onCaseSelected(row: any) {
-    this.router.navigate([`${this.appConfig.modules['recordViewer'].route}/mdi/`, row.decedentId]).then(()=>{console.log("Navigation completed")});
+  onCaseSelected(row: { decedentId: string }): void {
+    void this.router.navigate([
+      `${this.appConfig.modules['recordViewer'].route}/mdi/`,
+      row.decedentId
+    ]);
   }
 
   private setDataSourceFilters() {
