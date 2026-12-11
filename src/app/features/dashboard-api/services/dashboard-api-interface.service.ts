@@ -2,6 +2,7 @@ import {inject, Injectable} from '@angular/core';
 import {HttpClient, HttpEvent, HttpRequest} from "@angular/common/http";
 import {Observable} from "rxjs";
 import {ConfigService} from "../../../config/config.service";
+import {AttachmentUploadResponse} from "../models/attachment-upload-response";
 
 @Injectable({
   providedIn: 'root'
@@ -16,20 +17,26 @@ export class DashboardApiInterfaceService {
     return this.http.get(`${this.configService.getApiUrl('dashboardApiUrl')}admin-panel`);
   }
 
-  // POST /document
-  uploadFile(file: File, event: string): Observable<HttpEvent<any>> {
+  // POST /attachment/upload
+  uploadFile(file: File, eventId: string, testId: string): Observable<HttpEvent<AttachmentUploadResponse>> {
     const data = new FormData();
     data.append('file', file, file.name);
-    data.append('event', event.toLowerCase());
-    const request = new HttpRequest('POST', `${this.configService.getApiUrl('dashboardApiUrl')}attachment/upload`, data)
-    return this.http.request(request);
+    data.append('event_id', eventId);
+    data.append('test_id', testId);
+    const request = new HttpRequest(
+      'POST',
+      `${this.configService.getApiUrl('dashboardApiUrl')}attachment/upload`,
+      data
+    );
+    return this.http.request<AttachmentUploadResponse>(request);
   }
 
-  // GET /document
-  getDocument(bucketName: string, fileName: string): Observable<any> {
+  // POST /attachment/download
+  downloadAttachment(eventId: string, testId: string, userId: string): Observable<Blob> {
     const data = new FormData()
-    data.append('bucket', bucketName);
-    data.append('filename', fileName);
+    data.append('event_id', eventId);
+    data.append('test_id', testId);
+    data.append('user_id', userId);
     return this.http.post(`${this.configService.getApiUrl('dashboardApiUrl')}attachment/download`, data, {responseType: "blob"});
   }
 

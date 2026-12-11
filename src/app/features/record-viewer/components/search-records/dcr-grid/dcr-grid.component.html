@@ -14,18 +14,18 @@
   <ng-container matColumnDef="name">
     <th mat-header-cell *matHeaderCellDef> Decedent Name</th>
     <td mat-cell class="pointer"
-        *matCellDef="let dcrGridDTO"> {{$safeNavigationMigration(dcrGridDTO?.lastName) | titlecase}} {{ dcrGridDTO?.firstName ? ', ' + dcrGridDTO?.firstName : '' }}</td>
+        *matCellDef="let dcrGridDTO"> {{dcrGridDTO?.lastName | titlecase}} {{ dcrGridDTO?.firstName ? ', ' + dcrGridDTO?.firstName : '' }}</td>
   </ng-container>
 
 <!--    TODO uncomment when we know how to use gender/sex fields per the CDC guidelines. Note that gender should come from Sex at Death-->
   <ng-container matColumnDef="gender">
     <th mat-header-cell *matHeaderCellDef> Sex</th>
-    <td mat-cell class="pointer" *matCellDef="let dcrGridDTO"> {{$safeNavigationMigration(dcrGridDTO?.gender) | titlecase}}</td>
+    <td mat-cell class="pointer" *matCellDef="let dcrGridDTO"> {{dcrGridDTO?.gender | titlecase}}</td>
   </ng-container>
 
   <ng-container matColumnDef="deathDate">
     <th mat-header-cell *matHeaderCellDef> Date of Death</th>
-    <td mat-cell class="pointer" *matCellDef="let dcrGridDTO"> {{ $safeNavigationMigration(dcrGridDTO?.deathDate) | date: 'MM/dd/yyyy' }} </td>
+    <td mat-cell class="pointer" *matCellDef="let dcrGridDTO"> {{ dcrGridDTO?.deathDate | date: 'MM/dd/yyyy' }} </td>
   </ng-container>
 
   <ng-container matColumnDef="funeralHomeName">
@@ -49,4 +49,3 @@
   </tr>
 
 </table>
-

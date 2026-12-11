@@ -1,6 +1,6 @@
 import {Component, input, ChangeDetectionStrategy} from '@angular/core';
 import {SignatureBlock} from "../../../../models/dcr-record";
-import { MdiToEdrsViewerContentFieldComponent } from '../../../mdi-to-edrs-viewer/mdi-to-edrs-viewer-content-field/mdi-to-edrs-viewer-content-field.component';
+import { RecordViewerFieldComponent } from '../../../shared/record-viewer-field/record-viewer-field.component';
 import { SetFhirExplorerDirective } from '../../../../../fhir-explorer/directives/set-fhir-explorer.directive';
 
 @Component({
@@ -9,7 +9,7 @@ import { SetFhirExplorerDirective } from '../../../../../fhir-explorer/directive
     styleUrls: ['./dcr-viewer-signature.component.css',
         '../../../mdi-to-edrs-viewer/mdi-to-edrs-viewer.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [MdiToEdrsViewerContentFieldComponent, SetFhirExplorerDirective]
+    imports: [RecordViewerFieldComponent, SetFhirExplorerDirective]
 })
 export class DcrViewerSignatureComponent {
   signature = input<SignatureBlock>()

@@ -51,7 +51,6 @@ export class AdminPanelComponent implements OnInit {
       private utilsService: UtilsService) {
 
     this.userProfileManager.currentUser$.subscribe({next: value => {this.currentUser = value;}});
-    this.userProfileManager.getAllUsers().subscribe();
   }
   ngOnInit(): void {
     let adminPanelData$ = this.refreshTrigger$.pipe(
@@ -85,7 +84,6 @@ export class AdminPanelComponent implements OnInit {
     this.isLoading = true;
     let updateStatus$ = this.eventManager.getUserEventRegistrationById(userEventRegistrationId).pipe(
       mergeMap(response => {
-        console.log(response)
         const updateAction: UpdateAction = { status: TestStatusCodes.complete }
         return this.eventManager.updateTestStatus(response, currentItemLinkId, updateAction)
       })

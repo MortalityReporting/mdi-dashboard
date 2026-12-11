@@ -1,20 +1,16 @@
 
-<div class="section-button-wrapper">
-  <button class="margin-right-sm" mat-raised-button (click)="onOpenAll()" [style.background-color]="config.backgroundColor"
+<app-record-viewer-section-controls
+  (expandAll)="onOpenAll()"
+  (collapseAll)="onCloseAll()">
+  <button
+    mat-raised-button
+    type="button"
+    (click)="onOpenInComparisonTool()"
+    [style.background-color]="config.backgroundColor"
     [style.color]="appConfig.contrastColor">
-    <mat-icon>expand_more</mat-icon>
-    Expand All Sections
+    Open in Comparison Tool
   </button>
-  <button class="margin-right-md" mat-raised-button (click)="onCloseAll()" [style.background-color]="config.backgroundColor"
-    [style.color]="appConfig.contrastColor">
-    <mat-icon>expand_less</mat-icon>
-    Collapse All Sections
-  </button>
-  <span class="content-spacer"></span>
-  <button mat-raised-button (click)="onOpenInComparisonTool()" [style.background-color]="config.backgroundColor"
-    [style.color]="appConfig.contrastColor">Open in Comparison Tool
-  </button>
-</div>
+</app-record-viewer-section-controls>
 
 <mat-accordion multi>
   <mat-expansion-panel class="summary-section" id="caseAdminInfo" [expanded]="isExpanded('caseAdminInfo')">
@@ -28,13 +24,14 @@
             <div class="content-field-label">
               <p><u>Tracking Numbers</u></p>
             </div>
-            @for (trackingNumber of mdiToEdrsRecord?.caseHeader?.trackingNumbers; track trackingNumber) {
+            @for (trackingNumber of mdiToEdrsRecord()?.caseHeader?.trackingNumbers; track trackingNumber) {
               <div class="content-field-value">
-                <record-viewer-mdi-to-edrs-viewer-content-field [label]="trackingNumber.type" [value]="trackingNumber.value"
+                <app-record-viewer-field
+                  [label]="trackingNumber.type" [value]="trackingNumber.value"
                   appSetFhirExplorer
                   [profile]="fhirProfiles.MdiToEdrs.Comp_MDItoEDRS"
-                  [bundle]="mdiToEdrsRecord.documentBundle">
-                </record-viewer-mdi-to-edrs-viewer-content-field>
+                  [bundle]="mdiToEdrsRecord().documentBundle">
+                </app-record-viewer-field>
               </div>
             }
           </div>
@@ -43,8 +40,8 @@
               <p><u>Chief Medical Examiner/Coroner</u></p>
             </div>
             <div>
-              @if(mdiToEdrsRecord?.caseHeader?.authors?.[0]){
-                <record-viewer-mdi-to-edrs-viewer-practitioner-card [practitioner]="mdiToEdrsRecord.caseHeader.authors[0]"/>
+              @if(mdiToEdrsRecord()?.caseHeader?.authors?.[0]){
+                <record-viewer-mdi-to-edrs-viewer-practitioner-card [practitioner]="mdiToEdrsRecord().caseHeader.authors[0]"></record-viewer-mdi-to-edrs-viewer-practitioner-card>
               }
               @else {
                 {{ mdiToEdrsDocumentHandlerService.defaultString }}
@@ -65,47 +62,51 @@
         <div class="grid-row">
           <div class="grid-col-1">
             <!--    TODO uncomment when we know how to use gender/sex fields per the CDC guidelines. Note that gender should come from Sex at Death-->
-<!--            <record-viewer-mdi-to-edrs-viewer-content-field [label]="'Legal Sex at Death'"-->
-<!--              [value]="mdiToEdrsRecord?.caseSummary?.demographics?.gender"-->
+<!--            <app-record-viewer-field [label]="'Legal Sex at Death'"-->
+<!--              [value]="mdiToEdrsRecord()?.caseSummary?.demographics?.gender"-->
 <!--              appSetFhirExplorer-->
-<!--            [resource]="mdiToEdrsRecord?.caseSummary?.demographics?.patientResource"/>-->
+<!--            [resource]="mdiToEdrsRecord()?.caseSummary?.demographics?.patientResource"/>-->
           </div>
           <div class="grid-col-1">
-            <record-viewer-mdi-to-edrs-viewer-content-field [label]="'Social Security Number'"
-              [value]="$safeNavigationMigration(mdiToEdrsRecord?.caseSummary?.demographics?.ssn)"
+            <app-record-viewer-field
+              [label]="'Social Security Number'"
+              [value]="mdiToEdrsRecord()?.caseSummary?.demographics?.ssn"
               appSetFhirExplorer
-            [resource]="$safeNavigationMigration(mdiToEdrsRecord?.caseSummary?.demographics?.patientResource)"/>
+            [resource]="mdiToEdrsRecord()?.caseSummary?.demographics?.patientResource"></app-record-viewer-field>
           </div>
         </div>
         <div class="grid-row">
           <div class="grid-col-1">
-            <record-viewer-mdi-to-edrs-viewer-content-field [label]="'Date of Birth'"
-              [value]="$safeNavigationMigration(mdiToEdrsRecord?.caseSummary?.demographics?.birthDate)"
+            <app-record-viewer-field
+              [label]="'Date of Birth'"
+              [value]="mdiToEdrsRecord()?.caseSummary?.demographics?.birthDate"
               appSetFhirExplorer
-              [resource]="$safeNavigationMigration(mdiToEdrsRecord?.caseSummary?.demographics?.patientResource)"
-            />
+              [resource]="mdiToEdrsRecord()?.caseSummary?.demographics?.patientResource"
+            ></app-record-viewer-field>
           </div>
           <div class="grid-col-1">
           </div>
         </div>
         <div class="grid-row">
           <div class="grid-col-1">
-            <record-viewer-mdi-to-edrs-viewer-content-field [label]="'Race'"
-              [value]="$safeNavigationMigration(mdiToEdrsRecord?.caseSummary?.demographics?.race)"
+            <app-record-viewer-field
+              [label]="'Race'"
+              [value]="mdiToEdrsRecord()?.caseSummary?.demographics?.race"
               appSetFhirExplorer
-              [resource]="$safeNavigationMigration(mdiToEdrsRecord?.caseSummary?.demographics?.patientResource)"
-            />
+              [resource]="mdiToEdrsRecord()?.caseSummary?.demographics?.patientResource"
+            ></app-record-viewer-field>
           </div>
           <div class="grid-col-1">
-            <record-viewer-mdi-to-edrs-viewer-content-field [label]="'Ethnicity'"
-              [value]="$safeNavigationMigration(mdiToEdrsRecord?.caseSummary?.demographics?.ethnicity)"
+            <app-record-viewer-field
+              [label]="'Ethnicity'"
+              [value]="mdiToEdrsRecord()?.caseSummary?.demographics?.ethnicity"
               appSetFhirExplorer
-              [resource]="$safeNavigationMigration(mdiToEdrsRecord?.caseSummary?.demographics?.patientResource)"
-            />
+              [resource]="mdiToEdrsRecord()?.caseSummary?.demographics?.patientResource"
+            ></app-record-viewer-field>
           </div>
         </div>
         <br/>
-        Residence
+        <u>Residence</u>
       </div>
 
       <br/>
@@ -113,48 +114,54 @@
       <div class="summary-section-grid">
         <div class="grid-row">
           <div class="grid-col-1">
-            <record-viewer-mdi-to-edrs-viewer-content-field [label]="'Address Line 1'"
-              [value]="$safeNavigationMigration(mdiToEdrsRecord?.caseSummary?.demographics?.address?.line1)"
+            <app-record-viewer-field
+              [label]="'Address Line 1'"
+              [value]="mdiToEdrsRecord()?.caseSummary?.demographics?.address?.line1"
               appSetFhirExplorer
-              [resource]="$safeNavigationMigration(mdiToEdrsRecord?.caseSummary?.demographics?.patientResource)">
-            </record-viewer-mdi-to-edrs-viewer-content-field>
+              [resource]="mdiToEdrsRecord()?.caseSummary?.demographics?.patientResource">
+            </app-record-viewer-field>
           </div>
           <div class="grid-col-1">
-            <record-viewer-mdi-to-edrs-viewer-content-field [label]="'Address Line 2'"
-              [value]="$safeNavigationMigration(mdiToEdrsRecord?.caseSummary?.demographics?.address?.line2)"
+            <app-record-viewer-field
+              [label]="'Address Line 2'"
+              [value]="mdiToEdrsRecord()?.caseSummary?.demographics?.address?.line2"
               appSetFhirExplorer
-              [resource]="$safeNavigationMigration(mdiToEdrsRecord?.caseSummary?.demographics?.patientResource)">
-            </record-viewer-mdi-to-edrs-viewer-content-field>
+              [resource]="mdiToEdrsRecord()?.caseSummary?.demographics?.patientResource">
+            </app-record-viewer-field>
           </div>
         </div>
         <div class="grid-row">
           <div class="grid-col-1">
-            <record-viewer-mdi-to-edrs-viewer-content-field [label]="'City'"
-              [value]="$safeNavigationMigration(mdiToEdrsRecord?.caseSummary?.demographics.address?.city)"
+            <app-record-viewer-field
+              [label]="'City'"
+              [value]="mdiToEdrsRecord()?.caseSummary?.demographics.address?.city"
               appSetFhirExplorer
-              [resource]="$safeNavigationMigration(mdiToEdrsRecord?.caseSummary?.demographics?.patientResource)">
-            </record-viewer-mdi-to-edrs-viewer-content-field>
+              [resource]="mdiToEdrsRecord()?.caseSummary?.demographics?.patientResource">
+            </app-record-viewer-field>
           </div>
           <div class="grid-col-1">
-            <record-viewer-mdi-to-edrs-viewer-content-field [label]="'State'"
-              [value]="$safeNavigationMigration(mdiToEdrsRecord?.caseSummary?.demographics?.address?.state)"
+            <app-record-viewer-field
+              [label]="'State'"
+              [value]="mdiToEdrsRecord()?.caseSummary?.demographics?.address?.state"
               appSetFhirExplorer
-              [resource]="$safeNavigationMigration(mdiToEdrsRecord?.caseSummary?.demographics?.patientResource)">
-            </record-viewer-mdi-to-edrs-viewer-content-field>
+              [resource]="mdiToEdrsRecord()?.caseSummary?.demographics?.patientResource">
+            </app-record-viewer-field>
           </div>
           <div class="grid-col-1">
-            <record-viewer-mdi-to-edrs-viewer-content-field [label]="'Zip Code'"
-              [value]="$safeNavigationMigration(mdiToEdrsRecord?.caseSummary?.demographics?.address?.zip)"
+            <app-record-viewer-field
+              [label]="'Zip Code'"
+              [value]="mdiToEdrsRecord()?.caseSummary?.demographics?.address?.zip"
               appSetFhirExplorer
-              [resource]="$safeNavigationMigration(mdiToEdrsRecord?.caseSummary?.demographics?.patientResource)">
-            </record-viewer-mdi-to-edrs-viewer-content-field>
+              [resource]="mdiToEdrsRecord()?.caseSummary?.demographics?.patientResource">
+            </app-record-viewer-field>
           </div>
           <div class="grid-col-1">
-            <record-viewer-mdi-to-edrs-viewer-content-field [label]="'Country'"
-              [value]="$safeNavigationMigration(mdiToEdrsRecord?.caseSummary?.demographics?.address?.country)"
+            <app-record-viewer-field
+              [label]="'Country'"
+              [value]="mdiToEdrsRecord()?.caseSummary?.demographics?.address?.country"
               appSetFhirExplorer
-              [resource]="$safeNavigationMigration(mdiToEdrsRecord?.caseSummary?.demographics?.patientResource)">
-            </record-viewer-mdi-to-edrs-viewer-content-field>
+              [resource]="mdiToEdrsRecord()?.caseSummary?.demographics?.patientResource">
+            </app-record-viewer-field>
           </div>
         </div>
       </div>
@@ -169,38 +176,42 @@
       <div class="summary-section-grid">
         <div class="grid-row">
           <div class="grid-col-1">
-            <record-viewer-mdi-to-edrs-viewer-content-field [label]="'Death Location'"
-              [value]="$safeNavigationMigration(mdiToEdrsRecord?.caseSummary?.circumstances.deathLocation)"
+            <app-record-viewer-field
+              [label]="'Death Location'"
+              [value]="mdiToEdrsRecord()?.caseSummary?.circumstances.deathLocation"
               appSetFhirExplorer
               [profile]="fhirProfiles.VRDR.Loc_DeathLocation"
-              [bundle]="$safeNavigationMigration(mdiToEdrsRecord?.documentBundle)">
-            </record-viewer-mdi-to-edrs-viewer-content-field>
+              [bundle]="mdiToEdrsRecord()?.documentBundle">
+            </app-record-viewer-field>
           </div>
           <div class="grid-col-1">
-            <record-viewer-mdi-to-edrs-viewer-content-field [label]="'Injury Location'"
-              [value]="$safeNavigationMigration(mdiToEdrsRecord?.caseSummary?.circumstances.injuryLocation)"
+            <app-record-viewer-field
+              [label]="'Injury Location'"
+              [value]="mdiToEdrsRecord()?.caseSummary?.circumstances.injuryLocation"
               appSetFhirExplorer
               [profile]="fhirProfiles.VRDR.Loc_InjuryLocation"
-              [bundle]="$safeNavigationMigration(mdiToEdrsRecord?.documentBundle)">
-            </record-viewer-mdi-to-edrs-viewer-content-field>
+              [bundle]="mdiToEdrsRecord()?.documentBundle">
+            </app-record-viewer-field>
           </div>
         </div>
         <div class="grid-row">
           <div class="grid-col-1">
-            <record-viewer-mdi-to-edrs-viewer-content-field [label]="'Tobacco Use Contributed to Death'"
-              [value]="$safeNavigationMigration(mdiToEdrsRecord?.caseSummary?.circumstances.tobaccoUseContributed)"
+            <app-record-viewer-field
+              [label]="'Tobacco Use Contributed to Death'"
+              [value]="mdiToEdrsRecord()?.caseSummary?.circumstances.tobaccoUseContributed"
               appSetFhirExplorer
               [profile]="fhirProfiles.VRDR.Obs_TobaccoUseContributedToDeath"
-              [bundle]="$safeNavigationMigration(mdiToEdrsRecord?.documentBundle)">
-            </record-viewer-mdi-to-edrs-viewer-content-field>
+              [bundle]="mdiToEdrsRecord()?.documentBundle">
+            </app-record-viewer-field>
           </div>
           <div class="grid-col-1">
-            <record-viewer-mdi-to-edrs-viewer-content-field [label]="'Decedent Pregnancy Status'"
-              [value]="$safeNavigationMigration(mdiToEdrsRecord?.caseSummary?.circumstances.pregnancy)"
+            <app-record-viewer-field
+              [label]="'Decedent Pregnancy Status'"
+              [value]="mdiToEdrsRecord()?.caseSummary?.circumstances.pregnancy"
               appSetFhirExplorer
               [profile]="fhirProfiles.VRDR.Obs_DecedentPregnancyStatus"
-              [bundle]="$safeNavigationMigration(mdiToEdrsRecord?.documentBundle)">
-            </record-viewer-mdi-to-edrs-viewer-content-field>
+              [bundle]="mdiToEdrsRecord()?.documentBundle">
+            </app-record-viewer-field>
           </div>
         </div>
       </div>
@@ -215,38 +226,42 @@
       <div class="summary-section-grid">
         <div class="grid-row">
           <div class="grid-col-1">
-            <record-viewer-mdi-to-edrs-viewer-content-field [label]="'Death Date/Time'"
-              [value]="$safeNavigationMigration(mdiToEdrsRecord?.caseSummary?.jurisdiction.deathDateTime)"
+            <app-record-viewer-field
+              [label]="'Death Date/Time'"
+              [value]="mdiToEdrsRecord()?.caseSummary?.jurisdiction.deathDateTime"
               appSetFhirExplorer
               [profile]="fhirProfiles.VRDR.Obs_DeathDate"
-              [bundle]="$safeNavigationMigration(mdiToEdrsRecord?.documentBundle)">
-            </record-viewer-mdi-to-edrs-viewer-content-field>
+              [bundle]="mdiToEdrsRecord()?.documentBundle">
+            </app-record-viewer-field>
           </div>
           <div class="grid-col-1">
-            <record-viewer-mdi-to-edrs-viewer-content-field [label]="'Pronounced Date/Time'"
-              [value]="$safeNavigationMigration(mdiToEdrsRecord?.caseSummary?.jurisdiction.pronouncedDateTime)"
+            <app-record-viewer-field
+              [label]="'Pronounced Date/Time'"
+              [value]="mdiToEdrsRecord()?.caseSummary?.jurisdiction.pronouncedDateTime"
               appSetFhirExplorer
               [profile]="fhirProfiles.VRDR.Obs_DeathDate"
-              [bundle]="$safeNavigationMigration(mdiToEdrsRecord?.documentBundle)">
-            </record-viewer-mdi-to-edrs-viewer-content-field>
+              [bundle]="mdiToEdrsRecord()?.documentBundle">
+            </app-record-viewer-field>
           </div>
         </div>
         <div class="grid-row">
           <div class="grid-col-1">
-            <record-viewer-mdi-to-edrs-viewer-content-field [label]="'Establishment Approach'"
-              [value]="$safeNavigationMigration(mdiToEdrsRecord?.caseSummary?.jurisdiction.establishmentApproach)"
+            <app-record-viewer-field
+              [label]="'Establishment Approach'"
+              [value]="mdiToEdrsRecord()?.caseSummary?.jurisdiction.establishmentApproach"
               appSetFhirExplorer
               [profile]="fhirProfiles.VRDR.Obs_DeathDate"
-              [bundle]="$safeNavigationMigration(mdiToEdrsRecord?.documentBundle)">
-            </record-viewer-mdi-to-edrs-viewer-content-field>
+              [bundle]="mdiToEdrsRecord()?.documentBundle">
+            </app-record-viewer-field>
           </div>
           <div class="grid-col-1">
-            <record-viewer-mdi-to-edrs-viewer-content-field [label]="'Type of Death Location'"
-              [value]="$safeNavigationMigration(mdiToEdrsRecord?.caseSummary?.jurisdiction.typeOfDeathLocation)"
+            <app-record-viewer-field
+              [label]="'Type of Death Location'"
+              [value]="mdiToEdrsRecord()?.caseSummary?.jurisdiction.typeOfDeathLocation"
               appSetFhirExplorer
               [profile]="fhirProfiles.VRDR.Obs_DeathDate"
-              [bundle]="$safeNavigationMigration(mdiToEdrsRecord?.documentBundle)">
-            </record-viewer-mdi-to-edrs-viewer-content-field>
+              [bundle]="mdiToEdrsRecord()?.documentBundle">
+            </app-record-viewer-field>
           </div>
         </div>
       </div>
@@ -272,12 +287,12 @@
                 <th>Event</th>
                 <th>Interval</th>
               </tr>
-              @for (cause of mdiToEdrsRecord?.caseSummary?.causeAndManner?.causeOfDeathPart1; track cause) {
+              @for (cause of mdiToEdrsRecord()?.caseSummary?.causeAndManner?.causeOfDeathPart1; track cause) {
                 <tr>
-                  <td appSetFhirExplorer [resourceId]="cause.id" [bundle]="$safeNavigationMigration(mdiToEdrsRecord?.documentBundle)">
+                  <td appSetFhirExplorer [resourceId]="cause.id" [bundle]="mdiToEdrsRecord()?.documentBundle">
                     {{cause.event}}
                   </td>
-                  <td appSetFhirExplorer [resourceId]="cause.id" [bundle]="$safeNavigationMigration(mdiToEdrsRecord?.documentBundle)">
+                  <td appSetFhirExplorer [resourceId]="cause.id" [bundle]="mdiToEdrsRecord()?.documentBundle">
                     {{cause.interval}}
                   </td>
                 </tr>
@@ -300,9 +315,9 @@
               <tr>
                 <th>Event</th>
               </tr>
-              @for (cause of mdiToEdrsRecord?.caseSummary?.causeAndManner?.causeOfDeathPart2; track cause) {
+              @for (cause of mdiToEdrsRecord()?.caseSummary?.causeAndManner?.causeOfDeathPart2; track cause) {
                 <tr>
-                  <td appSetFhirExplorer [resourceId]="cause.id" [bundle]="$safeNavigationMigration(mdiToEdrsRecord?.documentBundle)">
+                  <td appSetFhirExplorer [resourceId]="cause.id" [bundle]="mdiToEdrsRecord()?.documentBundle">
                     {{cause.value}}
                   </td>
                 </tr>
@@ -317,56 +332,62 @@
       <div class="summary-section-grid">
         <div class="grid-row">
           <div class="grid-col-1">
-            <record-viewer-mdi-to-edrs-viewer-content-field [label]="'Manner of Death'"
-              [value]="$safeNavigationMigration(mdiToEdrsRecord?.caseSummary?.causeAndManner.mannerOfDeath)"
+            <app-record-viewer-field
+              [label]="'Manner of Death'"
+              [value]="mdiToEdrsRecord()?.caseSummary?.causeAndManner.mannerOfDeath"
               appSetFhirExplorer
               [profile]="fhirProfiles.VRDR.Obs_MannerOfDeath"
-              [bundle]="$safeNavigationMigration(mdiToEdrsRecord?.documentBundle)">
-            </record-viewer-mdi-to-edrs-viewer-content-field>
+              [bundle]="mdiToEdrsRecord()?.documentBundle">
+            </app-record-viewer-field>
           </div>
           <div class="grid-col-1">
-            <record-viewer-mdi-to-edrs-viewer-content-field [label]="'Place of Injury'"
-              [value]="$safeNavigationMigration(mdiToEdrsRecord?.caseSummary?.causeAndManner.placeOfInjury)"
+            <app-record-viewer-field
+              [label]="'Place of Injury'"
+              [value]="mdiToEdrsRecord()?.caseSummary?.causeAndManner.placeOfInjury"
               appSetFhirExplorer
               [profile]="fhirProfiles.VRDR.Obs_InjuryIncident"
-              [bundle]="$safeNavigationMigration(mdiToEdrsRecord?.documentBundle)">
-            </record-viewer-mdi-to-edrs-viewer-content-field>
-          </div>
-        </div>
-        <div class="grid-row">
-          <div class="grid-col-1">
-            <record-viewer-mdi-to-edrs-viewer-content-field [label]="'How Injury Occurred'"
-              [value]="$safeNavigationMigration(mdiToEdrsRecord?.caseSummary?.causeAndManner.howDeathInjuryOccurred)"
-              appSetFhirExplorer
-              [profile]="fhirProfiles.VRDR.Obs_InjuryIncident"
-              [bundle]="$safeNavigationMigration(mdiToEdrsRecord?.documentBundle)">
-            </record-viewer-mdi-to-edrs-viewer-content-field>
-          </div>
-          <div class="grid-col-1">
-            <record-viewer-mdi-to-edrs-viewer-content-field [label]="'Injury Date/Time'"
-              [value]="$safeNavigationMigration(mdiToEdrsRecord?.caseSummary?.causeAndManner.injuryDateTime)"
-              appSetFhirExplorer
-              [profile]="fhirProfiles.VRDR.Obs_InjuryIncident"
-              [bundle]="$safeNavigationMigration(mdiToEdrsRecord?.documentBundle)">
-            </record-viewer-mdi-to-edrs-viewer-content-field>
+              [bundle]="mdiToEdrsRecord()?.documentBundle">
+            </app-record-viewer-field>
           </div>
         </div>
         <div class="grid-row">
           <div class="grid-col-1">
-            <record-viewer-mdi-to-edrs-viewer-content-field [label]="'Injury/Event Occurred at Work'"
-              [value]="$safeNavigationMigration(mdiToEdrsRecord?.caseSummary?.causeAndManner.workInjuryIndicator)"
+            <app-record-viewer-field
+              [label]="'How Injury Occurred'"
+              [value]="mdiToEdrsRecord()?.caseSummary?.causeAndManner.howDeathInjuryOccurred"
               appSetFhirExplorer
               [profile]="fhirProfiles.VRDR.Obs_InjuryIncident"
-              [bundle]="$safeNavigationMigration(mdiToEdrsRecord?.documentBundle)">
-            </record-viewer-mdi-to-edrs-viewer-content-field>
+              [bundle]="mdiToEdrsRecord()?.documentBundle">
+            </app-record-viewer-field>
           </div>
           <div class="grid-col-1">
-            <record-viewer-mdi-to-edrs-viewer-content-field [label]="'Transportation Role'"
-              [value]="$safeNavigationMigration(mdiToEdrsRecord?.caseSummary?.causeAndManner.transportationRole)"
+            <app-record-viewer-field
+              [label]="'Injury Date/Time'"
+              [value]="mdiToEdrsRecord()?.caseSummary?.causeAndManner.injuryDateTime"
               appSetFhirExplorer
               [profile]="fhirProfiles.VRDR.Obs_InjuryIncident"
-              [bundle]="$safeNavigationMigration(mdiToEdrsRecord?.documentBundle)">
-            </record-viewer-mdi-to-edrs-viewer-content-field>
+              [bundle]="mdiToEdrsRecord()?.documentBundle">
+            </app-record-viewer-field>
+          </div>
+        </div>
+        <div class="grid-row">
+          <div class="grid-col-1">
+            <app-record-viewer-field
+              [label]="'Injury/Event Occurred at Work'"
+              [value]="mdiToEdrsRecord()?.caseSummary?.causeAndManner.workInjuryIndicator"
+              appSetFhirExplorer
+              [profile]="fhirProfiles.VRDR.Obs_InjuryIncident"
+              [bundle]="mdiToEdrsRecord()?.documentBundle">
+            </app-record-viewer-field>
+          </div>
+          <div class="grid-col-1">
+            <app-record-viewer-field
+              [label]="'Transportation Role'"
+              [value]="mdiToEdrsRecord()?.caseSummary?.causeAndManner.transportationRole"
+              appSetFhirExplorer
+              [profile]="fhirProfiles.VRDR.Obs_InjuryIncident"
+              [bundle]="mdiToEdrsRecord()?.documentBundle">
+            </app-record-viewer-field>
           </div>
         </div>
       </div>
@@ -393,29 +414,32 @@
       <div class="summary-section-grid">
         <div class="grid-row">
           <div class="grid-col-1">
-            <record-viewer-mdi-to-edrs-viewer-content-field [label]="'Autopsy Performed?'"
-              [value]="$safeNavigationMigration(mdiToEdrsRecord?.caseSummary?.examAndAutopsy.performed)"
+            <app-record-viewer-field
+              [label]="'Autopsy Performed?'"
+              [value]="mdiToEdrsRecord()?.caseSummary?.examAndAutopsy.performed"
               appSetFhirExplorer
               [profile]="fhirProfiles.VRCL.Obs_AutopsyPerformed"
-              [bundle]="$safeNavigationMigration(mdiToEdrsRecord?.documentBundle)">
-            </record-viewer-mdi-to-edrs-viewer-content-field>
+              [bundle]="mdiToEdrsRecord()?.documentBundle">
+            </app-record-viewer-field>
           </div>
           <div class="grid-col-1">
-            <record-viewer-mdi-to-edrs-viewer-content-field [label]="'Results Available?'"
-              [value]="$safeNavigationMigration(mdiToEdrsRecord?.caseSummary?.examAndAutopsy.resultsAvailable)"
+            <app-record-viewer-field
+              [label]="'Results Available?'"
+              [value]="mdiToEdrsRecord()?.caseSummary?.examAndAutopsy.resultsAvailable"
               appSetFhirExplorer
               [profile]="fhirProfiles.VRCL.Obs_AutopsyPerformed"
-              [bundle]="$safeNavigationMigration(mdiToEdrsRecord?.documentBundle)">
-            </record-viewer-mdi-to-edrs-viewer-content-field>
+              [bundle]="mdiToEdrsRecord()?.documentBundle">
+            </app-record-viewer-field>
           </div>
         </div>
         <div class="grid-row">
           <div class="grid-col-1">
-            <record-viewer-mdi-to-edrs-viewer-content-field [label]="'Autopsy Location'"
-              [value]="$safeNavigationMigration(mdiToEdrsRecord?.caseSummary?.examAndAutopsy?.autopsyLocation)"
+            <app-record-viewer-field
+              [label]="'Autopsy Location'"
+              [value]="mdiToEdrsRecord()?.caseSummary?.examAndAutopsy?.autopsyLocation"
               appSetFhirExplorer
-              [resource]="$safeNavigationMigration(mdiToEdrsRecord?.caseSummary?.examAndAutopsy?.autopsyLocationResource)">
-            </record-viewer-mdi-to-edrs-viewer-content-field>
+              [resource]="mdiToEdrsRecord()?.caseSummary?.examAndAutopsy?.autopsyLocationResource">
+            </app-record-viewer-field>
           </div>
           <div class="grid-col-1">
             <!-- Empty Cell -->

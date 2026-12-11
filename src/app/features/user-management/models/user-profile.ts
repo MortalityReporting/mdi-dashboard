@@ -1,6 +1,10 @@
 import {FhirResource} from "../../fhir-util";
 import {v4 as uuid} from 'uuid';
 
+const RAVEN_USER_IDENTIFIER_SYSTEM =
+  'https://heat.icl.gtri.org/hapi-fhir-public/fhir/CodeSystem/624454';
+const RAVEN_USER_IDENTIFIER_CODE = 'raven-user';
+
 export class UserProfile {
   constructor() {
     // Use the factory constructors to build a UserProfile.
@@ -17,8 +21,14 @@ export class UserProfile {
 
   static constructFromFHIR(practitioner: FhirResource): UserProfile {
     let userProfile = new UserProfile();
+    const ravenUserIdentifier = practitioner?.['identifier']?.find(identifier =>
+      identifier?.['type']?.['coding']?.some(coding =>
+        coding?.['system'] === RAVEN_USER_IDENTIFIER_SYSTEM &&
+        coding?.['code'] === RAVEN_USER_IDENTIFIER_CODE
+      )
+    );
     userProfile.fhirId = practitioner?.['id'];
-    userProfile.id = practitioner?.['identifier']?.[0]?.value;
+    userProfile.id = ravenUserIdentifier?.['value'];
     userProfile.name = practitioner?.['name']?.[0]?.text;
     userProfile.email = practitioner?.['telecom']?.[0]?.value;
     return userProfile;
@@ -47,8 +57,8 @@ export class UserProfile {
         {
           "type": {
             "coding": [ {
-              "system": "https://heat.icl.gtri.org/hapi-fhir-public/fhir/CodeSystem/624454",
-              "code": "raven-user"
+              "system": RAVEN_USER_IDENTIFIER_SYSTEM,
+              "code": RAVEN_USER_IDENTIFIER_CODE
             } ],
             "text": "Raven User"
           },

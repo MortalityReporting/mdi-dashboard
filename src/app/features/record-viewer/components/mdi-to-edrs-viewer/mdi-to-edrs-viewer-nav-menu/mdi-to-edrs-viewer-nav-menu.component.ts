@@ -1,25 +1,23 @@
-import {Component, EventEmitter, Inject, Output, ChangeDetectionStrategy} from '@angular/core';
-import {AppConfiguration} from "../../../../../providers/app-configuration";
-import {ModuleHeaderConfig} from "../../../../../providers/module-header-config";
-import { MatNavList } from '@angular/material/list';
-import { MatButton } from '@angular/material/button';
-import { MatIcon } from '@angular/material/icon';
+import {Component, output} from '@angular/core';
+import {RecordViewerNavigationItem} from '../../../models/record-viewer-navigation';
+import {RecordViewerSectionNavigationComponent} from '../../shared/record-viewer-section-navigation.component';
 
 @Component({
     selector: 'record-viewer-mdi-to-edrs-viewer-nav-menu',
     templateUrl: './mdi-to-edrs-viewer-nav-menu.component.html',
-    styleUrls: ['../mdi-to-edrs-viewer.component.scss', '../../../record-viewer-styles.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [MatNavList, MatButton, MatIcon]
+    imports: [RecordViewerSectionNavigationComponent]
 })
 export class MdiToEdrsViewerNavMenuComponent {
-  @Output() menuClickEvent = new EventEmitter<string>()
+  readonly menuClickEvent = output<string>();
 
-  constructor(
-    @Inject('config') public config: ModuleHeaderConfig,
-    @Inject('appConfig') public appConfig: AppConfiguration
-  ) {
-  }
+  readonly navigationItems: readonly RecordViewerNavigationItem[] = [
+    {id: 'caseAdminInfo', label: 'Case Administration', icon: 'info'},
+    {id: 'demographics', label: 'Demographics', icon: 'person'},
+    {id: 'circumstances', label: 'Circumstances', icon: 'travel_explore'},
+    {id: 'jurisdiction', label: 'Jurisdiction', icon: 'gavel'},
+    {id: 'causeAndManner', label: 'Cause/Manner', icon: 'question_mark'},
+    {id: 'examAndAutopsy', label: 'Exam and Autopsy', icon: 'description'}
+  ];
 
   onItemClick(id: string) {
     this.menuClickEvent.emit(id);

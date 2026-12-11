@@ -1,6 +1,6 @@
-import {Component, Input, ChangeDetectionStrategy} from '@angular/core';
-import {ToxDemographics} from "../../../models/tox.summary";
-import { MdiToEdrsViewerContentFieldComponent } from '../../mdi-to-edrs-viewer/mdi-to-edrs-viewer-content-field/mdi-to-edrs-viewer-content-field.component';
+import {Component, input, ChangeDetectionStrategy} from '@angular/core';
+import {ToxDemographics} from "../../../models/tox-summary";
+import { RecordViewerFieldComponent } from '../../shared/record-viewer-field/record-viewer-field.component';
 import { SetFhirExplorerDirective } from '../../../../fhir-explorer/directives/set-fhir-explorer.directive';
 
 @Component({
@@ -8,9 +8,9 @@ import { SetFhirExplorerDirective } from '../../../../fhir-explorer/directives/s
     templateUrl: './tox-demo-card.component.html',
     styleUrls: ['../tox-to-mdi-viewer.component.css'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [MdiToEdrsViewerContentFieldComponent, SetFhirExplorerDirective]
+    imports: [RecordViewerFieldComponent, SetFhirExplorerDirective]
 })
 export class ToxDemoCardComponent {
-  @Input() demographics: ToxDemographics;
+  readonly demographics = input<ToxDemographics>();
 
 }

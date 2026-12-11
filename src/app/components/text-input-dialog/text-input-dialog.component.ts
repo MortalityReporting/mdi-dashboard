@@ -103,7 +103,6 @@ export class TextInputDialogComponent implements AfterViewInit {
       console.error("Unable to find error with name " + errorName);
       return "Validation Error Produced";
     } else {
-      console.log("The validation did not produce any errors");
       return '';
     }
   }
