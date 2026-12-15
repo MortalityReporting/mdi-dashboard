@@ -73,13 +73,14 @@ export class MultiFileUploadComponent {
   }
 
   readonly fileList = signal<File[]>([]);
-  MAX_TOTAL_SIZE: number = 2*(1024 * 1024);
+  readonly MAX_TOTAL_SIZE = 6 * 1024 * 1024;
   readonly ALLOWED_FILE_TYPES : string[] = [
     "zip", "pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "rtf", "txt", "png", "jpg", "jpeg"
   ]
   readonly totalFileSize = computed(() =>
     this.fileList().reduce((total, file) => total + file.size, 0)
   );
+  readonly isTotalSizeExceeded = computed(() => this.totalFileSize() > this.MAX_TOTAL_SIZE);
   readonly rejectedFiles = signal<RejectedFile[]>([]);
   private readonly shouldScrollFileList = signal(false);
 
@@ -108,13 +109,6 @@ export class MultiFileUploadComponent {
         rejectedFiles.push({
           name: file.name,
           reason: `${invalidExtension} is not a supported file type`,
-        });
-        continue;
-      }
-      if (file.size >= this.MAX_TOTAL_SIZE) {
-        rejectedFiles.push({
-          name: file.name,
-          reason: 'At or above the 2 MB limit',
         });
         continue;
       }
@@ -167,8 +161,8 @@ export class MultiFileUploadComponent {
     this.fileList.update(files =>
       files.filter(file => this.fileTypePipe.transform(file, this.ALLOWED_FILE_TYPES) == null)
     );
-    if(this.MAX_TOTAL_SIZE < this.totalFileSize()){
-      console.warn("Max file size is exceeded. Cannot upload files.");
+    if (this.isTotalSizeExceeded()) {
+      console.warn("Maximum total size is exceeded. Cannot upload files.");
       return;
     }
     else if(this.fileList().length == 0){

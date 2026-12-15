@@ -1,5 +1,5 @@
 import {Inject, Injectable} from '@angular/core';
-import {forkJoin, map, Observable, switchMap} from "rxjs";
+import {catchError, forkJoin, map, Observable, of, switchMap} from "rxjs";
 import {
   Autopsy,
   CaseSummary,
@@ -114,6 +114,10 @@ export class MdiToEdrsDocumentHandlerService {
             toxRecordList.push(toxRecordStub)
           });
           return toxRecordList;
+      }),
+      catchError(error => {
+        console.warn("Related toxicology reports unavailable. Continuing without them.", error);
+        return of([] as ToxRecordStub[]);
       })
     );
   }
@@ -345,7 +349,18 @@ export class MdiToEdrsDocumentHandlerService {
   generateExamAndAutopsy(documentBundle: any, compositionResource: any): Autopsy {
     let autopsy: Autopsy = new Autopsy();
     // let autopsySection = this.getSection(compositionResource, "exam-autopsy");
-    let observation = this.bundleHelper.findResourcesByProfileName(documentBundle, this.fhirProfiles.VRCL.Obs_AutopsyPerformed)[0];
+    // VRDR is the current profile; retain VRCL for older records.
+    const vrdrObservation =
+      this.bundleHelper.findResourcesByProfileName(
+        documentBundle,
+        this.fhirProfiles.VRDR.Obs_AutopsyPerformed
+      )?.[0];
+    const vrclObservation =
+      this.bundleHelper.findResourcesByProfileName(
+        documentBundle,
+        this.fhirProfiles.VRCL.Obs_AutopsyPerformed
+      )?.[0];
+    const observation = vrdrObservation ?? vrclObservation;
     let performedValue = observation?.valueCodeableConcept;
     autopsy.performed = performedValue?.text || performedValue?.coding?.[0]?.display || performedValue?.coding?.[0]?.code || this.defaultString;
 
@@ -353,15 +368,21 @@ export class MdiToEdrsDocumentHandlerService {
     let availableValue = availableComponent?.valueCodeableConcept;
     autopsy.resultsAvailable = availableValue?.text || availableValue?.coding?.[0]?.display || availableValue?.coding?.[0]?.code || this.defaultString;
 
-    let examAutopsySection = compositionResource.section.find(section => section.code.coding[0].code === "exam-autopsy"); // TODO: Add to constants.
-    if(!examAutopsySection?.entity?.lenght){
+    const examAutopsySection = compositionResource?.section?.find(
+      section => section?.code?.coding?.[0]?.code === "exam-autopsy"
+    ); // TODO: Add to constants.
+    if (!examAutopsySection?.entry?.length) {
       return autopsy;
     }
-    let autopsyLocationReference = examAutopsySection.entry.find(entry => entry.reference.startsWith("Location")) // TODO: This is bad handling.
-    autopsyLocationReference = autopsyLocationReference?.reference;
+    const autopsyLocationReference = examAutopsySection.entry
+      .find(entry => entry.reference?.startsWith("Location"))
+      ?.reference; // TODO: This is bad handling.
     let autopsyLocationResource = this.bundleHelper.findResourceByFullUrl(documentBundle, autopsyLocationReference);
     autopsy.autopsyLocation = autopsyLocationResource?.name || this.defaultString;
     autopsy.autopsyLocationResource = autopsyLocationResource;
+    autopsy.autopsyLocationAddress = autopsyLocationResource?.address
+      ? new Address(autopsyLocationResource)
+      : undefined;
 
     return autopsy;
   }

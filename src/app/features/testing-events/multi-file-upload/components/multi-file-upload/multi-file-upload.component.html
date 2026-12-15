@@ -17,7 +17,7 @@
         <mat-icon aria-hidden="true">upload_file</mat-icon>
       </div>
       <strong>Drop files here or browse from your device</strong>
-      <span id="dropzone-help">PDF, DOCX, XLSX, PPTX, TXT, ZIP, PNG, JPG · 2 MB total maximum</span>
+      <span id="dropzone-help">PDF, DOCX, XLSX, PPTX, TXT, ZIP, PNG, JPG · 6 MB total maximum</span>
       <button mat-stroked-button type="button" class="browse-button"
               (click)="fileInput.click()">
         Browse files
@@ -34,7 +34,7 @@
               <span>{{ rejectedFile.name }} — {{ rejectedFile.reason }}</span>
             }
           </div>
-          <span>Supported: PDF, DOCX, XLSX, PPTX, TXT, ZIP, PNG, JPG. Maximum file size: 2 MB.</span>
+          <span>Supported: PDF, DOCX, XLSX, PPTX, TXT, ZIP, PNG, JPG. Maximum total size: 6 MB.</span>
         </div>
         <button mat-stroked-button type="button" class="dismiss-rejected-button" (click)="rejectedFiles.set([])">
           Dismiss
@@ -62,8 +62,6 @@
           <div class="file-status" aria-hidden="true">
             @if (file | fileType: ALLOWED_FILE_TYPES; as invalidExtension) {
               <span class="file-status-invalid">Review</span>
-            } @else if (file.size >= MAX_TOTAL_SIZE) {
-              <span class="file-status-invalid">Review</span>
             } @else {
               <span class="file-status-ready">Ready</span>
             }
@@ -79,22 +77,16 @@
             <span>{{ invalidExtension }} is not supported and will be skipped during upload.</span>
           </div>
         }
-        @if (file.size >= MAX_TOTAL_SIZE) {
-          <div class="invalid-file danger-color" role="alert">
-            <mat-icon aria-hidden="true">error_outline</mat-icon>
-            <span>This file is too large and cannot be uploaded.</span>
-          </div>
-        }
       } @empty {
         <div class="empty-state">Your selected files will appear here.</div>
       }
     </div>
 
     @if (fileList().length > 0) {
-      <div class="upload-summary" [class.upload-summary-invalid]="totalFileSize() >= MAX_TOTAL_SIZE">
+      <div class="upload-summary" [class.upload-summary-invalid]="isTotalSizeExceeded()">
         <div><span class="summary-label">Total size</span> <strong>{{ totalFileSize() | fileSize }}</strong></div>
         <div class="summary-limit">
-          @if (totalFileSize() >= MAX_TOTAL_SIZE) {
+          @if (isTotalSizeExceeded()) {
             <span class="danger-color">Total maximum exceeded</span>
           } @else {
             Maximum size is {{ MAX_TOTAL_SIZE | fileSize }}
@@ -108,7 +100,7 @@
     <p class="status-message" aria-live="polite">
       @if (fileList().length === 0) {
         No files selected yet.
-      } @else if (totalFileSize() >= MAX_TOTAL_SIZE) {
+      } @else if (isTotalSizeExceeded()) {
         Reduce the selection before uploading.
       } @else {
         {{ fileList().length }} file{{ fileList().length === 1 ? '' : 's' }} ready to upload.
@@ -117,7 +109,7 @@
     <div class="actions">
       <button mat-stroked-button type="button" class="cancel-button" (click)="onClose()">Cancel</button>
       <button mat-stroked-button type="button" class="upload-button" (click)="onUploadFiles()"
-              [disabled]="fileList().length === 0 || totalFileSize() >= MAX_TOTAL_SIZE">
+              [disabled]="fileList().length === 0 || isTotalSizeExceeded()">
         Upload files
         <mat-icon aria-hidden="true">upload</mat-icon>
       </button>

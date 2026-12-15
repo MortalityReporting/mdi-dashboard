@@ -58,59 +58,10 @@
           <div class="grid-col-1" aria-hidden="true"></div>
         </div>
       } @else {
-        <div class="grid-row">
-          <div class="grid-col-1">
-              <app-record-viewer-field
-              [label]="'Address Line 1'"
-              [value]="deathInvestigation()?.placeOfDeath?.address?.line1"
-              appSetFhirExplorer
-              [resource]="deathInvestigation()?.placeOfDeath?.resource">
-              </app-record-viewer-field>
-          </div>
-          <div class="grid-col-1">
-              <app-record-viewer-field
-              [label]="'Address Line 2'"
-              [value]="deathInvestigation()?.placeOfDeath?.address?.line2"
-              appSetFhirExplorer
-              [resource]="deathInvestigation()?.placeOfDeath?.resource">
-              </app-record-viewer-field>
-          </div>
-        </div>
-
-        <div class="grid-row">
-          <div class="grid-col-1">
-              <app-record-viewer-field
-              [label]="'City'"
-              [value]="deathInvestigation()?.placeOfDeath?.address?.city"
-              appSetFhirExplorer
-              [resource]="deathInvestigation()?.placeOfDeath?.resource">
-              </app-record-viewer-field>
-          </div>
-          <div class="grid-col-1">
-              <app-record-viewer-field
-              [label]="'State'"
-              [value]="deathInvestigation()?.placeOfDeath?.address?.state"
-              appSetFhirExplorer
-              [resource]="deathInvestigation()?.placeOfDeath?.resource">
-              </app-record-viewer-field>
-          </div>
-          <div class="grid-col-1">
-              <app-record-viewer-field
-              [label]="'Zip Code'"
-              [value]="deathInvestigation()?.placeOfDeath?.address?.zip"
-              appSetFhirExplorer
-              [resource]="deathInvestigation()?.placeOfDeath?.resource">
-              </app-record-viewer-field>
-          </div>
-          <div class="grid-col-1">
-              <app-record-viewer-field
-              [label]="'Country'"
-              [value]="deathInvestigation()?.placeOfDeath?.address?.country"
-              appSetFhirExplorer
-              [resource]="deathInvestigation()?.placeOfDeath?.resource">
-              </app-record-viewer-field>
-          </div>
-        </div>
+        <app-record-viewer-address
+          [address]="deathInvestigation()?.placeOfDeath?.address"
+          [resource]="deathInvestigation()?.placeOfDeath?.resource">
+        </app-record-viewer-address>
       }
     </div>
   </div>

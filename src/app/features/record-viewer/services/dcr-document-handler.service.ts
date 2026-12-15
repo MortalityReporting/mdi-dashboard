@@ -126,8 +126,10 @@ export class DcrDocumentHandlerService {
     if (!deathDateResource) {
       return null;
     }
-    const component = deathDateResource.component.find(component => component.code.coding.find(coding => coding.code === "58332-8"));
-    const type = component.valueCodeableConcept.text || component?.valueCodeableConcept?.coding?.[0]?.display;
+    const component = deathDateResource.component?.find(
+      component => component.code?.coding?.some(coding => coding.code === "58332-8")
+    );
+    const type = component?.valueCodeableConcept?.text || component?.valueCodeableConcept?.coding?.[0]?.display;
     const placeOfDeath = this.generatePlaceOfDeath(documentBundleList);
     const result = {
       dateTimeOfDeath: deathDateResource?.valueDateTime || this.defaultString,
@@ -175,7 +177,7 @@ export class DcrDocumentHandlerService {
       return null;
     }
     const name = this.fhirHelper.getOfficialName(practitionerResource) || this.defaultString;
-    const email = practitionerResource.telecom.find(el => el.system == 'email')?.value || this.defaultString;
+    const email = practitionerResource.telecom?.find(el => el.system == 'email')?.value ?? this.defaultString;
     return {name: name, resource: practitionerResource, email: email};
   }
 

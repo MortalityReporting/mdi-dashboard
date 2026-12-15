@@ -53,7 +53,8 @@ export class Autopsy {
   performed: string;
   resultsAvailable: string;
   autopsyLocation: string;
-  autopsyLocationResource: {};
+  autopsyLocationAddress: Address;
+  autopsyLocationResource: FhirResource;
 }
 
 // Individual Resources and Parts
