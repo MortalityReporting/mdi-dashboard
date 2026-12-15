@@ -1,6 +1,7 @@
 import {TrackingNumberExtension} from "../../fhir-mdi-library";
+import {RecordViewerHeader, RecordViewerIdentifier} from './record-viewer-record';
 
-export class CaseHeader {
+export class CaseHeader implements RecordViewerHeader {
   fullName: string;
   gender: string;
   trackingNumbers: TrackingNumberExtension[];
@@ -11,6 +12,14 @@ export class CaseHeader {
   constructor() {
     this.authors = [];
     this.trackingNumbers = [];
+  }
+
+  get recordDate(): string {
+    return this.deathDateTime;
+  }
+
+  get caseNumber(): RecordViewerIdentifier {
+    return this.mdiCaseNumber;
   }
 }
 

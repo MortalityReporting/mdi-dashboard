@@ -81,7 +81,8 @@ export class DecedentService {
     params = this.addSearchFilters(params, searchParams);
 
     const url = `${this.serverBaseUrl}?${params.toString()}`;
-    return this.fhirClient.search('', null, false, false, url);
+    // Passing a string makes FhirClientService use GET for HAPI's _getpages URL.
+    return this.fhirClient.search('', '', false, false, url);
   }
 
   private createInitialSearchRequest(pageSize: number, searchParams?: GridSearchParams): Observable<any> {

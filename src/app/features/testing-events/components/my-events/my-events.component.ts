@@ -1,4 +1,4 @@
-import {Component, Inject, OnDestroy, OnInit, signal, ChangeDetectionStrategy, computed, inject} from '@angular/core';
+import {Component, Inject, OnDestroy, OnInit, signal, ChangeDetectionStrategy, inject} from '@angular/core';
 import {AuthService} from "@auth0/auth0-angular";
 import {
   combineLatest,
@@ -22,22 +22,21 @@ import {UpdateAction} from "../../models/update-action";
 import {AppConfiguration} from "../../../../providers/app-configuration";
 import {MatDialog} from "@angular/material/dialog";
 import { MatDivider } from '@angular/material/list';
-import { RegisteredModuleComponent } from '../registered-module/registered-module.component';
-import { TestContainerComponent } from '../test-container/test-container.component';
+import { MyEventRegisteredModuleComponent } from '../my-event-registered-module/my-event-registered-module.component';
+import { MyEventTestContainerComponent } from '../my-event-test-container/my-event-test-container.component';
 import { MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
-import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { AsyncPipe } from '@angular/common';
 import {ConfigService} from "../../../../config/config.service";
 
 @Component({
-    selector: 'testing-event-root',
-    templateUrl: './testing-event-root.component.html',
-    styleUrls: ['../testing-event.scss'],
+    selector: 'my-events',
+    templateUrl: './my-events.component.html',
+    styleUrls: ['../my-event.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [MatDivider, RegisteredModuleComponent, TestContainerComponent, MatButton, MatIcon, RouterLink, MatProgressSpinner, AsyncPipe]
+    imports: [MatDivider, MyEventRegisteredModuleComponent, MyEventTestContainerComponent, MatButton, MatIcon, RouterLink, AsyncPipe]
 })
-export class TestingEventRootComponent implements OnInit, OnDestroy {
+export class MyEventsComponent implements OnInit, OnDestroy {
   // Registrations/QuestionnaireResponses
   registrations = signal<Registration[]>([]);
 
@@ -46,7 +45,6 @@ export class TestingEventRootComponent implements OnInit, OnDestroy {
   currentRegistration: Registration = undefined;
   currentIndex: number = -2;
   currentItem: RegistrationDisplayItem;
-  isLoading: boolean = false;
   appConfiguration: any = AppConfiguration.config;
 
   // Event Modules/Questionnaires
@@ -164,15 +162,12 @@ export class TestingEventRootComponent implements OnInit, OnDestroy {
       console.error("Update cancelled, status is equivalent.")
       return;
     }
-    this.isLoading = true;
     this.eventManager.updateTestStatus(this.currentRegistration, this.currentItem.linkId, data).subscribe({
       next: () => {
         this.refreshTrigger$.next(1);
-        this.isLoading = false;
       },
       error: err => {
         console.error(err);
-        this.isLoading = false;
         this.utilsService.showErrorMessage("Server error updating the test event status");
       }
     })

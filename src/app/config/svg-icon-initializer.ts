@@ -16,7 +16,7 @@ export function initializeSvgIcons(): void {
     'home',
     'event_admin',
     'event_register',
-    'testing_event',
+    'my_event',
     'record-viewer',
     'record-import',
     'record-comparison',

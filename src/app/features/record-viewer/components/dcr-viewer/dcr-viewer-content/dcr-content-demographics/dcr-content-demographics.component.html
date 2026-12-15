@@ -6,40 +6,49 @@
 
     <div class="grid-row">
       <div class="grid-col-1">
-        <record-viewer-mdi-to-edrs-viewer-content-field
+        <app-record-viewer-field
           [label]="'Date of Birth'"
-          [value]="$safeNavigationMigration(demographics()?.birthDate)"
+          [value]="demographics()?.birthDate"
           appSetFhirExplorer
-          [resource]="$safeNavigationMigration(demographics()?.patientResource)"
-        />
+          [resource]="demographics()?.patientResource"
+        ></app-record-viewer-field>
       </div>
       <div class="grid-col-1" aria-hidden="true">
-        <record-viewer-mdi-to-edrs-viewer-content-field
+        <app-record-viewer-field
           [label]="'Sex'"
-          [value]="$safeNavigationMigration(demographics()?.gender)"
+          [value]="demographics()?.gender"
           appSetFhirExplorer
-          [resource]="$safeNavigationMigration(demographics()?.patientResource)"
-        />
+          [resource]="demographics()?.patientResource"
+        ></app-record-viewer-field>
       </div>
     </div>
 
     <div class="grid-row">
       <div class="grid-col-1">
-        <record-viewer-mdi-to-edrs-viewer-content-field
+        <app-record-viewer-field
           [label]="'Race'"
-          [value]="$safeNavigationMigration(demographics()?.race)"
+          [value]="demographics()?.race"
           appSetFhirExplorer
-          [resource]="$safeNavigationMigration(demographics()?.patientResource)"
-        />
+          [resource]="demographics()?.patientResource"
+        ></app-record-viewer-field>
       </div>
       <div class="grid-col-1">
-        <record-viewer-mdi-to-edrs-viewer-content-field
+        <app-record-viewer-field
           [label]="'Ethnicity'"
-          [value]="$safeNavigationMigration(demographics()?.ethnicity)"
+          [value]="demographics()?.ethnicity"
           appSetFhirExplorer
-          [resource]="$safeNavigationMigration(demographics()?.patientResource)"
-        />
+          [resource]="demographics()?.patientResource"
+        ></app-record-viewer-field>
       </div>
     </div>
+    <br />
+    <u>Residence</u>
   </div>
+
+  <br />
+
+  <app-record-viewer-address
+    [address]="demographics()?.address"
+    [resource]="demographics()?.patientResource">
+  </app-record-viewer-address>
 </div>

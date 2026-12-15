@@ -24,6 +24,7 @@ export class FHIRProfileConstants {
     Obs_CauseOfDeathPart2: "http://hl7.org/fhir/us/vrdr/StructureDefinition/vrdr-cause-of-death-part2",
     Obs_DeathDate: "http://hl7.org/fhir/us/vrdr/StructureDefinition/vrdr-death-date",
     Obs_DecedentPregnancyStatus: "http://hl7.org/fhir/us/vrdr/StructureDefinition/vrdr-decedent-pregnancy-status",
+    Obs_AutopsyPerformed: "http://hl7.org/fhir/us/vrdr/StructureDefinition/vrdr-autopsy-performed-indicator",
     Obs_InjuryIncident: "http://hl7.org/fhir/us/vrdr/StructureDefinition/vrdr-injury-incident",
     Obs_MannerOfDeath: "http://hl7.org/fhir/us/vrdr/StructureDefinition/vrdr-manner-of-death",
     Obs_TobaccoUseContributedToDeath: "http://hl7.org/fhir/us/vrdr/StructureDefinition/vrdr-tobacco-use-contributed-to-death",

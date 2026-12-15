@@ -1,8 +1,8 @@
 @if (mdiToEdrsRecord) {
   <div class="viewer-container-wrapper">
     <div class="viewer-container-header">
-      <app-decedent-display appSetFhirExplorer [resource]="$safeNavigationMigration(mdiToEdrsRecord?.documentBundle)"
-        [decedentInformation]="$safeNavigationMigration(mdiToEdrsRecord?.caseHeader)" [type]="'mdi'">
+      <app-decedent-display appSetFhirExplorer [resource]="mdiToEdrsRecord?.documentBundle"
+        [decedentInformation]="mdiToEdrsRecord?.caseHeader" [type]="'mdi'">
       </app-decedent-display>
     </div>
     <div class="viewer-container-body">
@@ -14,51 +14,46 @@
         class="viewer-container-body-content"
         [mdiToEdrsRecord]="mdiToEdrsRecord"
       ></record-viewer-mdi-to-edrs-viewer-content>
-      <div class="viewer-container-body-side-content viewer-container-body-side-fhir-explorer"
-        [hidden]="!showDrawer[0]">
-        <div class="fhir-explorer-header">
-          <span class="explorer-header-title">
-            FHIR Explorer (Click decedent header to show Bundle)
-          </span>
-          <span class="content-spacer"></span>
-          <mat-icon (click)="closeAllDrawers();"
-            aria-label="Close FHIR explorer"
-            matTooltip="Close FHIR Explorer"
-            class="pointer">
-            close
-          </mat-icon>
-        </div>
-        <div class="fhir-explorer-body">
-          <app-fhir-explorer></app-fhir-explorer>
-        </div>
-      </div>
-      <div class="viewer-container-body-side-content" [hidden]="!showDrawer[1]">
-        <div class="side-content-header">
-          <span class="side-content-title">
-            Related Toxicology Reports
-          </span>
-          <span class="content-spacer"></span>
-          <mat-icon (click)="closeAllDrawers();"
-            aria-label="Close Side Content"
-            matTooltip="Close Side Content"
-            id="tox-close-button"
-            class="pointer">
-            close
-          </mat-icon>
-        </div>
-        <div class="side-content-body">
-          <record-viewer-mdi-to-edrs-viewer-related-tox [toxicologyRecordList]="mdiToEdrsRecord.relatedToxicology"/>
-        </div>
-      </div>
+      <app-record-viewer-side-panel
+        class="viewer-container-body-side-content viewer-container-body-side-fhir-explorer"
+        [hidden]="drawerState.activeDrawer() !== 'fhir'"
+        [attr.aria-hidden]="drawerState.activeDrawer() !== 'fhir'"
+        role="complementary"
+        aria-label="FHIR Explorer panel"
+        panelType="fhir"
+        title="FHIR Explorer (Click decedent header to show Bundle)"
+        (closed)="closeAllDrawers()">
+        <app-fhir-explorer></app-fhir-explorer>
+      </app-record-viewer-side-panel>
+      <app-record-viewer-side-panel
+        class="viewer-container-body-side-content"
+        [hidden]="drawerState.activeDrawer() !== 'relatedTox'"
+        [attr.aria-hidden]="drawerState.activeDrawer() !== 'relatedTox'"
+        role="complementary"
+        aria-label="Related Toxicology Reports panel"
+        title="Related Toxicology Reports"
+        (closed)="closeAllDrawers()">
+        <record-viewer-mdi-to-edrs-viewer-related-tox [toxicologyRecordList]="mdiToEdrsRecord.relatedToxicology"></record-viewer-mdi-to-edrs-viewer-related-tox>
+      </app-record-viewer-side-panel>
       <div class="viewer-container-body-tabs">
-        <div (click)="openDrawer(0);"
+        <button
+          type="button"
+          (click)="openDrawer('fhir');"
+          [attr.aria-expanded]="drawerState.activeDrawer() === 'fhir'"
+          aria-label="Open FHIR Explorer panel"
           class="hl7-fhir-logo-tab">
-          <img src="assets/icon-fhir-32.png" class="fhir-explorer-icon">
+          <img src="assets/icon-fhir-32.png" alt="FHIR logo" class="fhir-explorer-icon">
           <span class="fhir-explorer-label">FHIR Explorer</span>
-        </div>
-        <div (click)="openDrawer(1);" [style.background-color]="config.backgroundColor" class="tab">
+        </button>
+        <button
+          type="button"
+          (click)="openDrawer('relatedTox');"
+          [attr.aria-expanded]="drawerState.activeDrawer() === 'relatedTox'"
+          aria-label="Open related toxicology reports panel"
+          [style.background-color]="config.backgroundColor"
+          class="tab">
           <div class="tab-label">Related Toxicology Reports</div>
-        </div>
+        </button>
       </div>
     </div>
   </div>

@@ -1,4 +1,5 @@
-import {Component, EventEmitter, Inject, Input, Output, ChangeDetectionStrategy} from '@angular/core';
+import {Component, EventEmitter, Inject, Input, Output, signal, ChangeDetectionStrategy} from '@angular/core';
+import {HttpEventType} from '@angular/common/http';
 import {Router} from "@angular/router";
 import {MatDialog} from "@angular/material/dialog";
 import {EventManagerService} from "../../services/event-manager.service";
@@ -8,7 +9,7 @@ import {RegistrationDisplayItem} from "../../models/registration-display";
 import {TestStatusCodes} from "../../models/test-status";
 import {ModuleHeaderConfig} from "../../../../providers/module-header-config";
 import {UpdateAction} from "../../models/update-action";
-import {filter} from "rxjs/operators";
+import {filter, finalize} from "rxjs/operators";
 import {UtilsService} from "../../../../service/utils.service";
 import {
   MultiFileUploadComponent
@@ -23,9 +24,9 @@ import { MatIcon } from '@angular/material/icon';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 
 @Component({
-    selector: 'testing-event-test-container',
-    templateUrl: './test-container.component.html',
-    styleUrls: ['../testing-event.scss'],
+    selector: 'my-event-test-container',
+    templateUrl: './my-event-test-container.component.html',
+    styleUrls: ['../my-event.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
       OnboardingComponent,
@@ -38,7 +39,7 @@ import { MatProgressSpinner } from '@angular/material/progress-spinner';
       MatProgressSpinner
     ]
 })
-export class TestContainerComponent {
+export class MyEventTestContainerComponent {
 
   @Output() updateStatus = new EventEmitter<UpdateAction>()
   @Output() exitTest = new EventEmitter()
@@ -46,6 +47,7 @@ export class TestContainerComponent {
   currentRegistration: Registration;
   currentEvent: EventModule;
   @Input() registrationDisplayItem: RegistrationDisplayItem;
+  isUploading = signal(false);
 
 
   constructor(private router: Router, public dialog: MatDialog,
@@ -78,8 +80,8 @@ export class TestContainerComponent {
     const dialogRef = this.dialog.open(MultiFileUploadComponent,
       {
         width: "512px",
-        minHeight: "120px",
-        maxHeight: "420px",
+        minHeight: "min(500px, calc(100vh - 48px))",
+        maxHeight: "calc(100vh - 32px)",
       });
     dialogRef.afterClosed().pipe(
       filter((result: any) => result?.file !== undefined)
@@ -89,33 +91,32 @@ export class TestContainerComponent {
   }
 
   startUpload(file: File) {
-    let upload$ = this.eventManager.uploadDocument(file, this.currentEvent.machineReadableName);
-    upload$.subscribe({
+    const eventId = this.currentEvent?.fhirId;
+    const testId = this.registrationDisplayItem?.linkId;
+    if (!eventId || !testId) {
+      this.utilsService.showErrorMessage("Unable to identify the event or test for this upload");
+      return;
+    }
+
+    this.isUploading.set(true);
+    const upload$ = this.eventManager.uploadDocument(file, eventId, testId);
+    upload$.pipe(
+      finalize(() => this.isUploading.set(false))
+    ).subscribe({
       next: value => {
-        this.utilsService.showSuccessMessage("The file was uploaded successfully");
-        if (value.type === 4) {
-          const attachment = `${value['body']['bucket']}/${value['body']['filename']}`
-          this.onUpdateStatus(TestStatusCodes.reviewPending, attachment)
+        if (value.type !== HttpEventType.Response) {
+          return;
         }
+        this.utilsService.showSuccessMessage("The file was uploaded successfully");
+        // Keep the returned filename as informational metadata only. Downloads
+        // use the stable event, test, and user identifiers instead.
+        this.onUpdateStatus(TestStatusCodes.reviewPending, value.body?.filename)
       },
       error: err => {
         this.utilsService.showErrorMessage("An error occurred while attempting to upload the file to the server");
         console.error(err)
       }
     })
-    // this.eventManager.uploadDocument(file, this.userId, this.currentRegistration.id).pipe(
-    //   mergeMap( (documentReference: any) => {
-    //       console.log(documentReference)
-    //       //const update$ = this.eventManager.updateTestStatus(this.data.eventItemLinkId, TestStatus.reviewPending, documentReference)
-    //       //return update$;
-    //       return documentReference;
-    //     }
-    //   )
-    // ).subscribe({
-    //   next: value => {
-    //     console.log(value);
-    //   }
-    // })
   }
 
   onUpdateStatus(status: any, attachment?: string) {

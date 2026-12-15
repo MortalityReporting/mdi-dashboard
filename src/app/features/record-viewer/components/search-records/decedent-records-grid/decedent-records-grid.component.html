@@ -114,7 +114,7 @@
 
 <mat-paginator
   #paginator
-  [length]="totalDataSize"
+  [length]="totalDataSize()"
   [pageSizeOptions]="pageSizes"
   [pageSize]="pageSize"
   showFirstLastButtons
@@ -122,5 +122,4 @@
   aria-label="Select page">
   >
 </mat-paginator>
-
 

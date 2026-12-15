@@ -120,7 +120,13 @@
 
       <!-- Terminology Mapping Card -->
       <div class="flex-cell margin-top-xs orange-border margin-bottom-md">
-        <mat-card>
+        <mat-card
+          tabindex="0"
+          role="button"
+          (click)="openPdf()"
+          (keydown.enter)="openPdf()"
+          (keydown.space)="openPdf(); $event.preventDefault()"
+          aria-label="Download the terminology mapping slide deck">
           <mat-card-content>
             <div class="zulip-row">
                 <div class="terminology-logo">
@@ -134,7 +140,7 @@
                 </div>
               </div>
               <div>
-                <mat-icon (click)="openPdf()">download</mat-icon>
+                <mat-icon aria-hidden="true">download</mat-icon>
               </div>
             </div>
           </mat-card-content>
@@ -146,11 +152,11 @@
         <mat-card
           tabindex="0"
           role="button"
-          (click)="onBtnClick($safeNavigationMigration(appConfiguration?.modules?.['recordViewer']?.route))"
-          (keydown.enter)="onBtnClick($safeNavigationMigration(appConfiguration?.modules?.['recordViewer']?.route))"
-          (keydown.space)="onBtnClick($safeNavigationMigration(appConfiguration?.modules?.['recordViewer']?.route))"
+          (click)="onBtnClick(appConfiguration?.modules?.['recordViewer']?.route)"
+          (keydown.enter)="onBtnClick(appConfiguration?.modules?.['recordViewer']?.route)"
+          (keydown.space)="onBtnClick(appConfiguration?.modules?.['recordViewer']?.route)"
           cardHover
-          [color]="$safeNavigationMigration(appConfiguration?.modules?.['recordViewer']?.color)"
+          [color]="appConfiguration?.modules?.['recordViewer']?.color"
           [attr.aria-label]="'Navigate to ' + appConfiguration?.modules?.['recordViewer']?.title">
           <mat-card-header>
             <mat-card-title class="mat-card-title-decoration">
@@ -177,11 +183,11 @@
         <mat-card
           tabindex="0"
           role="button"
-          (click)="onBtnClick($safeNavigationMigration(appConfiguration?.modules?.['recordImport']?.route))"
-          (keydown.enter)="onBtnClick($safeNavigationMigration(appConfiguration?.modules?.['recordImport']?.route))"
-          (keydown.space)="onBtnClick($safeNavigationMigration(appConfiguration?.modules?.['recordImport']?.route))"
+          (click)="onBtnClick(appConfiguration?.modules?.['recordImport']?.route)"
+          (keydown.enter)="onBtnClick(appConfiguration?.modules?.['recordImport']?.route)"
+          (keydown.space)="onBtnClick(appConfiguration?.modules?.['recordImport']?.route)"
           cardHover
-          [color]="$safeNavigationMigration(appConfiguration?.modules?.['recordImport']?.color)"
+          [color]="appConfiguration?.modules?.['recordImport']?.color"
           [attr.aria-label]="'Navigate to ' + appConfiguration?.modules?.['recordImport']?.title">
           <mat-card-header>
             <mat-card-title class="mat-card-title-decoration">
@@ -207,11 +213,11 @@
         <mat-card
           tabindex="0"
           role="button"
-          (click)="onBtnClick($safeNavigationMigration(appConfiguration?.modules?.['recordComparison']?.route))"
-          (keydown.enter)="onBtnClick($safeNavigationMigration(appConfiguration?.modules?.['recordComparison']?.route))"
-          (keydown.space)="onBtnClick($safeNavigationMigration(appConfiguration?.modules?.['recordComparison']?.route))"
+          (click)="onBtnClick(appConfiguration?.modules?.['recordComparison']?.route)"
+          (keydown.enter)="onBtnClick(appConfiguration?.modules?.['recordComparison']?.route)"
+          (keydown.space)="onBtnClick(appConfiguration?.modules?.['recordComparison']?.route)"
           cardHover
-          [color]="$safeNavigationMigration(appConfiguration?.modules?.['recordComparison']?.color)"
+          [color]="appConfiguration?.modules?.['recordComparison']?.color"
           [attr.aria-label]="'Navigate to ' + appConfiguration?.modules?.['recordComparison']?.title">
           <mat-card-header>
             <mat-card-title class="mat-card-title-decoration">
@@ -237,11 +243,11 @@
         <mat-card
           tabindex="0"
           role="button"
-          (click)="onBtnClick($safeNavigationMigration(appConfiguration?.modules?.['fhirValidator']?.route))"
-          (keydown.enter)="onBtnClick($safeNavigationMigration(appConfiguration?.modules?.['fhirValidator']?.route))"
-          (keydown.space)="onBtnClick($safeNavigationMigration(appConfiguration?.modules?.['fhirValidator']?.route))"
+          (click)="onBtnClick(appConfiguration?.modules?.['fhirValidator']?.route)"
+          (keydown.enter)="onBtnClick(appConfiguration?.modules?.['fhirValidator']?.route)"
+          (keydown.space)="onBtnClick(appConfiguration?.modules?.['fhirValidator']?.route)"
           cardHover
-          [color]="$safeNavigationMigration(appConfiguration?.modules?.['fhirValidator']?.color)"
+          [color]="appConfiguration?.modules?.['fhirValidator']?.color"
           [attr.aria-label]="'Navigate to ' + appConfiguration?.modules?.['fhirValidator']?.title">
           <mat-card-header>
             <mat-card-title class="mat-card-title-decoration">
@@ -268,11 +274,11 @@
         <mat-card
           tabindex="0"
           role="button"
-          (click)="onBtnClick($safeNavigationMigration(appConfiguration?.modules?.['workflowSimulator']?.route))"
-          (keydown.enter)="onBtnClick($safeNavigationMigration(appConfiguration?.modules?.['workflowSimulator']?.route))"
-          (keydown.space)="onBtnClick($safeNavigationMigration(appConfiguration?.modules?.['workflowSimulator']?.route))"
+          (click)="onBtnClick(appConfiguration?.modules?.['workflowSimulator']?.route)"
+          (keydown.enter)="onBtnClick(appConfiguration?.modules?.['workflowSimulator']?.route)"
+          (keydown.space)="onBtnClick(appConfiguration?.modules?.['workflowSimulator']?.route)"
           cardHover
-          [color]="$safeNavigationMigration(appConfiguration?.modules?.['workflowSimulator']?.color)"
+          [color]="appConfiguration?.modules?.['workflowSimulator']?.color"
           [attr.aria-label]="'Navigate to ' + appConfiguration?.modules?.['workflowSimulator']?.title">
           <mat-card-header>
             <mat-card-title class="mat-card-title-decoration">

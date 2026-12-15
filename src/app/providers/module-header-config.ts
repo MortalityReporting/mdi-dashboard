@@ -8,6 +8,7 @@ export class ModuleHeaderConfig {
   static WorkflowSimulator = new ModuleHeaderConfig(AppConfiguration.config.modules["workflowSimulator"].title, AppConfiguration.config.modules["workflowSimulator"].color, AppConfiguration.config.modules["workflowSimulator"].icon);
   static AdminPanel = new ModuleHeaderConfig(AppConfiguration.config.modules["adminPanel"].title, AppConfiguration.config.modules["adminPanel"].color, AppConfiguration.config.modules["adminPanel"].icon)
   static TestingEvents = new ModuleHeaderConfig(AppConfiguration.config.modules["testingEvents"].title, AppConfiguration.config.modules["testingEvents"].color, AppConfiguration.config.modules["testingEvents"].icon)
+  static MyEvents = new ModuleHeaderConfig(AppConfiguration.config.modules["myEvents"].title, AppConfiguration.config.modules["myEvents"].color, AppConfiguration.config.modules["myEvents"].icon)
   static EventRegistration = new ModuleHeaderConfig(AppConfiguration.config.modules["eventRegistration"].title, AppConfiguration.config.modules["eventRegistration"].color, AppConfiguration.config.modules["eventRegistration"].icon)
 
   constructor(title, backgroundColor, icon) {

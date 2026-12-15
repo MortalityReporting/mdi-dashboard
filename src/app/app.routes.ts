@@ -22,8 +22,8 @@ import {
   StandaloneTestsComponent
 } from './features/workflow-simulator/components/standalone-tests/standalone-tests.component';
 import {
-  TestingEventRootComponent
-} from './features/testing-events/components/testing-event-root/testing-event-root.component';
+  MyEventsComponent
+} from './features/testing-events/components/my-events/my-events.component';
 import {
   EventRegistrationComponent
 } from './features/testing-events/components/event-registration/event-registration.component';
@@ -137,9 +137,9 @@ export const routes: Routes = [
   },
   // Conditionally include dashboard API routes only when enableDashboardApiServices is true
   {
-    path: AppConfiguration.config.modules['testingEvents'].route,
-    component: TestingEventRootComponent,
-    data: { moduleConfig: ModuleHeaderConfig.TestingEvents, componentTitle: undefined },
+     path: AppConfiguration.config.modules['myEvents'].route,
+     component: MyEventsComponent,
+     data: { moduleConfig: ModuleHeaderConfig.MyEvents, componentTitle: undefined },
     canMatch: [() => inject(ConfigService).config()?.enableDashboardApiServices ?? false]
   },
   {

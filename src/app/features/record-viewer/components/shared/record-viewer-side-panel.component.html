@@ -1,0 +1,26 @@
+<!-- The parent viewer owns visibility and drawer state; this component owns panel content and close behavior. -->
+<div
+  [class.fhir-explorer-header]="panelType() === 'fhir'"
+  [class.side-content-header]="panelType() === 'default'">
+  <span
+    [class.explorer-header-title]="panelType() === 'fhir'"
+    [class.side-content-title]="panelType() === 'default'"
+    [id]="titleId">
+    {{ title() }}
+  </span>
+  <span class="content-spacer" aria-hidden="true"></span>
+  <button
+    mat-icon-button
+    type="button"
+    (click)="closed.emit()"
+    [attr.aria-label]="'Close ' + title()"
+    [matTooltip]="'Close ' + title()">
+    <mat-icon aria-hidden="true">close</mat-icon>
+  </button>
+</div>
+<div
+  [class.fhir-explorer-body]="panelType() === 'fhir'"
+  [class.side-content-body]="panelType() === 'default'"
+  [attr.aria-labelledby]="titleId">
+  <ng-content></ng-content>
+</div>

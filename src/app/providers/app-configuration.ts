@@ -44,7 +44,13 @@ export class AppConfiguration {
         title: "Testing Events",
         route: "testing-events",
         color: "#335963",
-        icon: "testing_event"
+        icon: "my_event"
+      },
+      myEvents: {
+        title: "My Events",
+        route: "my-events",
+        color: "#335963",
+        icon: "my_event"
       },
       eventRegistration: {
         title: "Event Registration",

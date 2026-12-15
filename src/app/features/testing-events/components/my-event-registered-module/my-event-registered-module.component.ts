@@ -13,14 +13,14 @@ import { MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 
 @Component({
-    selector: 'testing-event-registered-module',
-    templateUrl: './registered-module.component.html',
-    styleUrls: ['./registered-module.component.scss'],
+    selector: 'my-event-registered-module',
+    templateUrl: './my-event-registered-module.component.html',
+    styleUrls: ['./my-event-registered-module.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatButton, MatIcon]
 })
 //TODO: Rename to RegistrationStatus
-export class RegisteredModuleComponent implements OnInit{
+export class MyEventRegisteredModuleComponent implements OnInit{
   @Output() itemSelected = new EventEmitter()
   @Input() userId: string;
   currentRegistration: Registration;

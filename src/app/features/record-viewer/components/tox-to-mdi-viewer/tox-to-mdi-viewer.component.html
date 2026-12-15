@@ -16,8 +16,8 @@
     <div class="viewer-container-header" role="banner">
       <app-decedent-display
         appSetFhirExplorer
-        [resource]="$safeNavigationMigration(toxToMdiRecord?.messageBundle)"
-        [decedentInformation]="$safeNavigationMigration(toxToMdiRecord?.toxHeader)"
+        [resource]="toxToMdiRecord?.messageBundle"
+        [decedentInformation]="toxToMdiRecord?.toxHeader"
         [type]="'tox'"
         [attr.aria-label]="'Decedent information'">
       </app-decedent-display>
@@ -37,43 +37,26 @@
         [attr.aria-label]="'Toxicology record content'">
       </record-viewer-tox-to-mdi-viewer-content>
 
-      <div
+      <app-record-viewer-side-panel
         class="viewer-container-body-side-content viewer-container-body-side-fhir-explorer"
-        [hidden]="!showDrawer[0]"
-        [attr.aria-hidden]="!showDrawer[0]"
+        [hidden]="drawerState.activeDrawer() !== 'fhir'"
+        [attr.aria-hidden]="drawerState.activeDrawer() !== 'fhir'"
         role="complementary"
-        [attr.aria-label]="'FHIR Explorer panel'">
-        <div class="fhir-explorer-header">
-          <span class="explorer-header-title" id="fhir-explorer-title">
-            FHIR Explorer (Click decedent header to show Bundle)
-          </span>
-          <span class="content-spacer" aria-hidden="true"></span>
-          <mat-icon
-            (click)="closeAllDrawers();"
-            [attr.tabindex]="'0'"
-            [attr.role]="'button'"
-            [attr.aria-label]="'Close FHIR explorer panel'"
-            [matTooltip]="'Close FHIR Explorer'"
-            class="pointer">
-            close
-          </mat-icon>
-        </div>
-        <div
-          class="fhir-explorer-body"
-          [attr.aria-labelledby]="'fhir-explorer-title'">
-          <app-fhir-explorer></app-fhir-explorer>
-        </div>
-      </div>
+        aria-label="FHIR Explorer panel"
+        panelType="fhir"
+        title="FHIR Explorer (Click decedent header to show Bundle)"
+        (closed)="closeAllDrawers()">
+        <app-fhir-explorer></app-fhir-explorer>
+      </app-record-viewer-side-panel>
 
       <div
         class="viewer-container-body-tabs"
         role="toolbar"
         [attr.aria-label]="'Viewer tools'">
-        <div
-          (click)="openDrawer(0);"
-          [attr.tabindex]="'0'"
-          [attr.role]="'button'"
-          [attr.aria-expanded]="showDrawer[0]"
+        <button
+          type="button"
+          (click)="openDrawer('fhir');"
+          [attr.aria-expanded]="drawerState.activeDrawer() === 'fhir'"
           [attr.aria-label]="'Open FHIR Explorer panel'"
           class="hl7-fhir-logo-tab">
           <img
@@ -82,7 +65,7 @@
             class="fhir-explorer-icon"
             aria-hidden="true">
           <span class="fhir-explorer-label">FHIR Explorer</span>
-        </div>
+        </button>
       </div>
     </div>
   </div>

@@ -1,0 +1,29 @@
+.content-field {
+  display: flex;
+  flex-direction: row;
+}
+
+.content-field-label {
+  cursor: pointer;
+  padding: 5px;
+  display: flex;
+  flex: 1;
+
+  > * {
+    cursor: pointer;
+  }
+}
+
+label {
+  font-weight: bold;
+}
+
+.content-field-value {
+  padding: 5px;
+  display: flex;
+  flex: 1;
+}
+
+.content-field-value input {
+  width: 100%;
+}

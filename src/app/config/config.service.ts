@@ -41,7 +41,6 @@ export class ConfigService {
       map(config => {
         config.version = "v" + this.packageInfo.version;
         this.config.set(config);
-        console.log(this.config());
         return true;
       }),
       catchError(error => {

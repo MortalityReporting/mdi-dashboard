@@ -45,9 +45,6 @@ export class OnboardingService {
           req = new HttpRequest(RequestType.POST, request.url, request.requestBody, optionsWithContext);
       }
 
-      // Log to verify bypass is set (can be removed after testing)
-      console.log('BYPASS_INTERCEPTOR set to:', req.context.get(BYPASS_INTERCEPTOR));
-
       // We cannot get the properties out of the request object unless we convert it to string and back to object
       // (in effect we are forcing an object copy)
       this.setHttpReq(JSON.parse(JSON.stringify(req)));

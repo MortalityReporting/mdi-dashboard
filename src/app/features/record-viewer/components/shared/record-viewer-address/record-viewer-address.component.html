@@ -1,0 +1,69 @@
+@if (address(); as currentAddress) {
+<div class="summary-section-grid">
+  <div class="grid-row">
+    <div class="grid-col-1">
+      <app-record-viewer-field
+        [label]="'Address Line 1'"
+        [value]="currentAddress.line1"
+        appSetFhirExplorer
+        [resource]="resource()">
+      </app-record-viewer-field>
+    </div>
+    <div class="grid-col-1">
+      <app-record-viewer-field
+        [label]="'Address Line 2'"
+        [value]="currentAddress.line2"
+        appSetFhirExplorer
+        [resource]="resource()">
+      </app-record-viewer-field>
+    </div>
+  </div>
+
+  <div class="grid-row">
+    <div class="grid-col-1">
+      <app-record-viewer-field
+        [label]="'City'"
+        [value]="currentAddress.city"
+        appSetFhirExplorer
+        [resource]="resource()">
+      </app-record-viewer-field>
+    </div>
+    <div class="grid-col-1">
+      <app-record-viewer-field
+        [label]="'County'"
+        [value]="currentAddress.district"
+        appSetFhirExplorer
+        [resource]="resource()">
+      </app-record-viewer-field>
+    </div>
+    <div class="grid-col-1">
+      <app-record-viewer-field
+        [label]="'State'"
+        [value]="currentAddress.state"
+        appSetFhirExplorer
+        [resource]="resource()">
+      </app-record-viewer-field>
+    </div>
+    <div class="grid-col-1">
+      <app-record-viewer-field
+        [label]="'Zip Code'"
+        [value]="currentAddress.zip"
+        appSetFhirExplorer
+        [resource]="resource()">
+      </app-record-viewer-field>
+    </div>
+  </div>
+
+  <div class="grid-row">
+    <div class="grid-col-1">
+      <app-record-viewer-field
+        [label]="'Country'"
+        [value]="currentAddress.country"
+        appSetFhirExplorer
+        [resource]="resource()">
+      </app-record-viewer-field>
+    </div>
+    <div class="grid-col-1" aria-hidden="true"></div>
+  </div>
+</div>
+}
