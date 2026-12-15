@@ -1,0 +1,26 @@
+<nav
+  [style.background-color]="config.backgroundColor"
+  class="border-radius-xs"
+  role="navigation"
+  [attr.aria-label]="ariaLabel()">
+  <mat-nav-list aria-label="Navigate to record sections">
+    @for (item of items(); track item.id) {
+      <div role="none">
+        <button
+          mat-flat-button
+          type="button"
+          (click)="selectSection(item.id)"
+          [style.color]="appConfig.contrastColor"
+          [style.background-color]="config.backgroundColor"
+          [attr.aria-label]="'Navigate to ' + item.label + ' section'">
+          @if (item.svgIcon) {
+            <mat-icon [svgIcon]="item.svgIcon" aria-hidden="true"></mat-icon>
+          } @else {
+            <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
+          }
+          <span>{{ item.label }}</span>
+        </button>
+      </div>
+    }
+  </mat-nav-list>
+</nav>

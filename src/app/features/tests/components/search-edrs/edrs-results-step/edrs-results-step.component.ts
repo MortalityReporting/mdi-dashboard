@@ -54,7 +54,6 @@ export class EdrsResultsStepComponent implements OnInit {
     });
     this.searchEdrsService.endpoint$.subscribe({
       next: value => {
-        console.log(value)
       }
     });
 

@@ -64,7 +64,6 @@ export class EventRegistration {
     this.items.forEach((item: EventItem) => {
       questionnaireResponse.item.push(item.toFhir())
     });
-    console.log(questionnaireResponse)
     return questionnaireResponse;
   }
 }

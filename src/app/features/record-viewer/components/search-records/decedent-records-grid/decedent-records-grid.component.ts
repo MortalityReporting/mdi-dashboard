@@ -5,7 +5,6 @@ import {
   Inject,
   Output,
   EventEmitter,
-  AfterViewInit,
   signal,
   ChangeDetectionStrategy
 } from '@angular/core';
@@ -40,7 +39,7 @@ export type Gender = 'male' | 'female' | 'unknown';
     changeDetection: ChangeDetectionStrategy.Eager,
     imports: [FormsModule, ReactiveFormsModule, MatFormField, MatLabel, MatInput, MatHint, MatSelect, MatOption, MatDateRangeInput, MatStartDate, MatEndDate, MatDatepickerToggle, MatSuffix, MatDateRangePicker, MatButton, MatProgressSpinner, MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatTooltip, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow, MatNoDataRow, MatPaginator, TitleCasePipe, DatePipe]
 })
-export class DecedentRecordsGridComponent implements OnInit, AfterViewInit {
+export class DecedentRecordsGridComponent implements OnInit {
 
   dataSource = new MatTableDataSource<any>();
   displayedColumns: string[] = ['lastName', 'gender', 'tod', 'mannerOfDeath', 'caseNumber'];
@@ -65,7 +64,7 @@ export class DecedentRecordsGridComponent implements OnInit, AfterViewInit {
   ] as const;
 
   @Output() serverErrorEventEmitter = new EventEmitter();
-  totalDataSize: number = 0;
+  totalDataSize = signal(0);
   readonly pageSizes = [5, 10, 20];
 
   @ViewChild(MatPaginator) paginator!: MatPaginator;
@@ -160,18 +159,13 @@ export class DecedentRecordsGridComponent implements OnInit, AfterViewInit {
     this.getDecedentRecords(this.currentPage, this.pageSize, searchParams)
   }
 
-  ngAfterViewInit(): void {
-    this.dataSource.paginator = this.paginator;
-  }
-
-
   getDecedentRecords(pageNumber: number, pageSize: number, searchParams?: GridSearchParams) {
    this.isLoading.set(true)
 
     this.decedentService.getDecedentRecordsAsGridDTOs(pageNumber, pageSize, searchParams)
       .subscribe({
         next: (result) => {
-          this.totalDataSize = result.totalCount;
+          this.totalDataSize.set(result.totalCount);
           this.dataSource.data = result.dtos;
           this.setDataSourceFilters();
           this.isLoading.set(false)
@@ -189,8 +183,11 @@ export class DecedentRecordsGridComponent implements OnInit, AfterViewInit {
     this.getDecedentRecords(this.currentPage, this.pageSize);
   }
 
-  onCaseSelected(row: any) {
-    this.router.navigate([`${this.appConfig.modules['recordViewer'].route}/mdi/`, row.decedentId]).then(()=>{console.log("Navigation completed")});
+  onCaseSelected(row: { decedentId: string }): void {
+    void this.router.navigate([
+      `${this.appConfig.modules['recordViewer'].route}/mdi/`,
+      row.decedentId
+    ]);
   }
 
   private setDataSourceFilters() {
@@ -203,6 +200,9 @@ export class DecedentRecordsGridComponent implements OnInit, AfterViewInit {
   }
 
   onPageChanged(event: PageEvent): void {
+    if (event.pageSize !== this.pageSize) {
+      this.decedentService.setSearchResultsBundleId(null);
+    }
     this.pageSize = event.pageSize;
     this.currentPage = event.pageIndex;
     let searchParams: GridSearchParams = this.searchParams;

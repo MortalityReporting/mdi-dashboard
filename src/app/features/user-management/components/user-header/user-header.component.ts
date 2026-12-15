@@ -1,9 +1,15 @@
 import {Component, OnInit, signal, ChangeDetectionStrategy} from '@angular/core';
+
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {Observable, skipWhile} from "rxjs";
 import {UserProfile} from "../../models/user-profile";
 import {UserProfileManagerService} from "../../services/user-profile-manager.service";
 import {AuthService, User} from "@auth0/auth0-angular";
 import {ConfigService} from "../../../../config/config.service";
+import {
+  AUTH_SESSION_ERROR_MESSAGE,
+  SharedHttpErrorService
+} from "../../../../service/shared-http-error.service";
 import {MatIconModule} from "@angular/material/icon";
 import {MatButtonModule} from "@angular/material/button";
 import {MatMenuModule} from "@angular/material/menu";
@@ -31,8 +37,17 @@ export class UserHeaderComponent implements OnInit {
   constructor(
     private userProfileManager: UserProfileManagerService,
     public auth: AuthService,
-    private configService: ConfigService
+    private configService: ConfigService,
+    private sharedHttpErrorService: SharedHttpErrorService
   ) {
+    this.auth.error$
+      .pipe(takeUntilDestroyed())
+      .subscribe(error => {
+        if (error?.message.includes('Missing Refresh Token')) {
+          this.sharedHttpErrorService.setErrorMessage(AUTH_SESSION_ERROR_MESSAGE);
+        }
+      });
+
     this.auth.user$.pipe(
       skipWhile(value => !value)
     ).subscribe({

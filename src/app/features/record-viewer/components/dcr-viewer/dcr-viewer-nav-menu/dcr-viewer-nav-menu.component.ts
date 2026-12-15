@@ -1,25 +1,20 @@
-import {Component, EventEmitter, Inject, Output, ChangeDetectionStrategy} from '@angular/core';
-import {ModuleHeaderConfig} from "../../../../../providers/module-header-config";
-import {AppConfiguration} from "../../../../../providers/app-configuration";
-import { MatNavList } from '@angular/material/list';
-import { MatButton } from '@angular/material/button';
-import { MatIcon } from '@angular/material/icon';
+import {Component, output} from '@angular/core';
+import {RecordViewerNavigationItem} from '../../../models/record-viewer-navigation';
+import {RecordViewerSectionNavigationComponent} from '../../shared/record-viewer-section-navigation.component';
 
 @Component({
     selector: 'app-dcr-viewer-nav-menu',
     templateUrl: './dcr-viewer-nav-menu.component.html',
-    styleUrl: './dcr-viewer-nav-menu.component.css',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [MatNavList, MatButton, MatIcon]
+    imports: [RecordViewerSectionNavigationComponent]
 })
 export class DcrViewerNavMenuComponent {
-  @Output() menuClickEvent = new EventEmitter<string>()
+  readonly menuClickEvent = output<string>();
 
-  constructor(
-    @Inject('config') public config: ModuleHeaderConfig,
-    @Inject('appConfig') public appConfig: AppConfiguration
-  ) {
-  }
+  readonly navigationItems: readonly RecordViewerNavigationItem[] = [
+    {id: 'demographics', label: 'Demographics', icon: 'person'},
+    {id: 'deathInvestigation', label: 'Death Investigation', icon: 'medical_services'},
+    {id: 'cremationClearance', label: 'Cremation Clearance Info', svgIcon: 'clinical_notes'}
+  ];
 
   onItemClick(id: string) {
     this.menuClickEvent.emit(id);

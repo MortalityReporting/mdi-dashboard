@@ -1,29 +1,30 @@
-import {Component, Inject, OnDestroy, OnInit, signal, ViewChild, ChangeDetectionStrategy} from '@angular/core';
+import {Component, Inject, inject, OnInit, signal, ViewChild, ChangeDetectionStrategy} from '@angular/core';
 import {ActivatedRoute} from "@angular/router";
 import {MdiToEdrsDocumentHandlerService} from "../../services/mdi-to-edrs-document-handler.service";
 import {ModuleHeaderConfig} from "../../../../providers/module-header-config";
 import {AppConfiguration} from "../../../../providers/app-configuration";
 import {MdiToEdrsViewerContentComponent} from "./mdi-to-edrs-viewer-content/mdi-to-edrs-viewer-content.component";
-import {MdiToEdrsRecord} from "../../models/mdiToEdrsRecord";
+import {MdiToEdrsRecord} from "../../models/mdi-to-edrs-record";
 import {FhirExplorerService} from "../../../fhir-explorer/services/fhir-explorer.service";
 import {UtilsService} from "../../../../service/utils.service";
 import { DecedentDisplayComponent } from '../decedent-display/decedent-display.component';
 import { SetFhirExplorerDirective } from '../../../fhir-explorer/directives/set-fhir-explorer.directive';
 import { MdiToEdrsViewerNavMenuComponent } from './mdi-to-edrs-viewer-nav-menu/mdi-to-edrs-viewer-nav-menu.component';
-import { MatIcon } from '@angular/material/icon';
-import { MatTooltip } from '@angular/material/tooltip';
 import { FhirExplorerComponent } from '../../../fhir-explorer/components/fhir-explorer/fhir-explorer.component';
 import { MdiToEdrsViewerRelatedToxComponent } from './mdi-to-edrs-viewer-related-tox/mdi-to-edrs-viewer-related-tox.component';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
+import { RecordViewerSidePanelComponent } from '../shared/record-viewer-side-panel.component';
+import { RecordViewerDrawerId, RecordViewerDrawerState } from '../../state/record-viewer-drawer-state';
 
 @Component({
     selector: 'record-viewer-mdi-to-edrs-viewer',
     templateUrl: './mdi-to-edrs-viewer.component.html',
     styleUrls: ['./mdi-to-edrs-viewer.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [DecedentDisplayComponent, SetFhirExplorerDirective, MdiToEdrsViewerNavMenuComponent, MdiToEdrsViewerContentComponent, MatIcon, MatTooltip, FhirExplorerComponent, MdiToEdrsViewerRelatedToxComponent, MatProgressSpinner]
+    imports: [DecedentDisplayComponent, SetFhirExplorerDirective, MdiToEdrsViewerNavMenuComponent, MdiToEdrsViewerContentComponent, FhirExplorerComponent, MdiToEdrsViewerRelatedToxComponent, MatProgressSpinner, RecordViewerSidePanelComponent],
+    providers: [RecordViewerDrawerState]
 })
-export class MdiToEdrsViewerComponent implements OnInit, OnDestroy {
+export class MdiToEdrsViewerComponent implements OnInit {
   @ViewChild(MdiToEdrsViewerContentComponent) contentComponent: MdiToEdrsViewerContentComponent;
 
   /** Inputs to children **/
@@ -33,9 +34,7 @@ export class MdiToEdrsViewerComponent implements OnInit, OnDestroy {
   documentBundle: any = {};
   compositionId: string = "";
 
-  showFhirExplorerDrawer = false;
-  showRelatedToxViewerDrawer = false;
-  showDrawer = [this.showFhirExplorerDrawer, this.showRelatedToxViewerDrawer];
+  readonly drawerState = inject(RecordViewerDrawerState);
 
   currentRoute: string;
 
@@ -70,16 +69,14 @@ export class MdiToEdrsViewerComponent implements OnInit, OnDestroy {
     this.contentComponent.onSetState(id);
   }
 
-  ngOnDestroy(): void {
-    this.documentHandler.clearObservablesAndCashedData();
+  closeAllDrawers(): void {
+    this.drawerState.close();
   }
 
-  closeAllDrawers() {
-    this.showDrawer = new Array(this.showDrawer.length).fill(false);
-  }
-
-  openDrawer(index: number) {
-    this.showDrawer = new Array(this.showDrawer.length).fill(false);
-    this.showDrawer[index] = true;
+  openDrawer(drawer: RecordViewerDrawerId): void {
+    if (drawer === 'fhir') {
+      this.fhirExplorerService.resetSelectedStructure();
+    }
+    this.drawerState.open(drawer);
   }
 }

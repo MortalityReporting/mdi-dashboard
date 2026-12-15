@@ -5,6 +5,7 @@ export class Address extends FhirType {
   line1: string;
   line2: string;
   city: string;
+  district: string;
   state: string;
   zip: string;
   country: string;
@@ -30,6 +31,7 @@ export class Address extends FhirType {
     this.line1 = addressElement?.line?.[0] || undefined;
     this.line2 = addressElement?.line?.[1] || undefined;
     this.city = addressElement?.city || undefined;
+    this.district = addressElement?.district || undefined;
     this.state = addressElement?.state || undefined;
     this.zip = addressElement?.postalCode || undefined;
     this.country = addressElement?.country || undefined;

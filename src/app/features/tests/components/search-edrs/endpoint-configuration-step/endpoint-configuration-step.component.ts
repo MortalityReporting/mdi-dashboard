@@ -83,7 +83,6 @@ export class EndpointConfigurationStepComponent implements OnInit {
     //TODO: Replace, this is super quick implementation mid event.
    if (this.endpointConfigurationFormGroup.controls['inputType'].value === "Custom Endpoint") {
      const custom = this.endpointConfigurationFormGroup.controls['customEndpoint'].value;
-     console.log(custom)
      const endpoint = custom.customEndpointUrl;
      const userPass = custom.userNamePassword;
      this.searchEdrsService.setEndpoint(

@@ -32,7 +32,6 @@ export class ConditionalAuthInterceptor implements HttpInterceptor {
 
     // Only delegate to Auth0 interceptor for Dashboard API requests
     if (isDashboardApiRequest) {
-      console.log("I am intercepted")
       // Lazy load AuthHttpInterceptor to avoid circular dependency issues
       if (!this.authInterceptor) {
         this.authInterceptor = this.injector.get(AuthHttpInterceptor);

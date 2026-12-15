@@ -2,7 +2,7 @@ import {Injectable} from '@angular/core';
 import {BehaviorSubject, map, Observable, single} from "rxjs";
 import {Bundle, FhirClientService, FhirResource, QuestionnaireResponse} from "../../fhir-util";
 import {EventModule} from "../models/event-module";
-import {DashboardApiInterfaceService} from "../../dashboard-api";
+import {AttachmentUploadResponse, DashboardApiInterfaceService} from "../../dashboard-api";
 import {Registration} from "../models/registration";
 import {HttpEvent} from "@angular/common/http";
 import {UpdateAction} from "../models/update-action";
@@ -63,16 +63,13 @@ export class EventManagerService {
     return this.fhirClient.read("QuestionnaireResponse", userEventRegistrationId);
   }
 
-  uploadDocument(file: File, event: string): Observable<HttpEvent<any>> {
-    // Note: User is inferred from token.
-    return this.dashboardApi.uploadFile(file, event);
+  uploadDocument(file: File, eventId: string, testId: string): Observable<HttpEvent<AttachmentUploadResponse>> {
+    // The API derives the uploading user from the Auth0 access token.
+    return this.dashboardApi.uploadFile(file, eventId, testId);
   }
 
-  // attachment is in the form of "{event_or_bucket_name}/{file_name}" as it appears in the valueAttachment field of a resource or in the admin panel return.
-  getAttachment(attachment: string) {
-    const split = attachment.split("/");
-    console.log(split)
-    return this.dashboardApi.getDocument(split[0], split[1])
+  getAttachment(eventId: string, testId: string, userId: string): Observable<Blob> {
+    return this.dashboardApi.downloadAttachment(eventId, testId, userId);
   }
 
   updateTestStatus(registration: Registration, linkId: string, data: UpdateAction): Observable<FhirResource> {
@@ -88,7 +85,6 @@ export class EventManagerService {
         }]
     }
     //registration.updateStatus(linkId, newStatus); // TODO: Figure out why this method doesn't work.
-    console.log(registration);
     return this.fhirClient.update("QuestionnaireResponse", registration);
   }
 

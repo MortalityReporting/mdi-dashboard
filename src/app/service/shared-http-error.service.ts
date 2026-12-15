@@ -1,6 +1,9 @@
 import {Injectable, signal} from '@angular/core';
 import {Observable, throwError} from 'rxjs';
 
+export const AUTH_SESSION_ERROR_MESSAGE =
+  'Your sign-in session is no longer valid. Please sign out and sign back in to load protected data.';
+
 @Injectable({
   providedIn: 'root'
 })

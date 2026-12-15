@@ -1,7 +1,7 @@
 import {Injectable} from '@angular/core';
 import {Observable, skipWhile} from "rxjs";
 import {map} from "rxjs/operators";
-import {ToxHeader} from "../models/tox.header";
+import {ToxHeader} from "../models/tox-header";
 import {
   Address,
   BundleHelperService,
@@ -16,9 +16,9 @@ import {
   Specimen,
   ToxDemographics,
   ToxSummary
-} from "../models/tox.summary";
+} from "../models/tox-summary";
 import {TrackingNumberType, trackingNumberUrl} from "../../fhir-mdi-library";
-import {ToxToMdiRecord} from "../models/toxToMdiRecord";
+import {ToxToMdiRecord} from "../models/tox-to-mdi-record";
 
 
 @Injectable({
@@ -41,7 +41,7 @@ export class ToxToMdiMessageHandlerService {
   }
 
   // toxLabId is a fully qualified system|code value.
-  getRecord(toxLabId: string): Observable<any> {
+  getRecord(toxLabId: string): Observable<ToxToMdiRecord | undefined> {
     const parametersResource: FhirResource = this.createToxSearchParametersResource(toxLabId);
     return this.fhirClient.search(
       "DiagnosticReport/$toxicology-message",

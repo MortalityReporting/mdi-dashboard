@@ -1,27 +1,6 @@
-<div class="section-button-wrapper" role="toolbar" [attr.aria-label]="'Section controls'">
-  <button
-    class="margin-right-sm"
-    mat-raised-button
-    type="button"
-    (click)="onOpenAll()"
-    [style.background-color]="appConfiguration?.modules[currentModule()]?.color"
-    [style.color]="appConfig.contrastColor"
-    [attr.aria-label]="'Expand all sections'">
-    <mat-icon aria-hidden="true">expand_more</mat-icon>
-    <span>Expand All Sections</span>
-  </button>
-  <button
-    mat-raised-button
-    type="button"
-    (click)="onCloseAll()"
-    [style.background-color]="appConfiguration?.modules[currentModule()]?.color"
-    [style.color]="appConfig.contrastColor"
-    [attr.aria-label]="'Collapse all sections'">
-    <mat-icon aria-hidden="true">expand_less</mat-icon>
-    <span>Collapse All Sections</span>
-  </button>
-  <span class="content-spacer" aria-hidden="true"></span>
-</div>
+<app-record-viewer-section-controls
+  (expandAll)="onOpenAll()"
+  (collapseAll)="onCloseAll()"></app-record-viewer-section-controls>
 
 <section
   class="summary-section mdi-case-number-body-padding"
@@ -35,10 +14,10 @@
     <div class="summary-section-grid">
       <div class="grid-row">
         <div class="grid-col-1">
-          @if (toxToMdiRecord) {
+          @if (toxToMdiRecord()) {
             <record-viewer-tox-to-mdi-viewer-mdi-case
               [currentModule]="currentModule()"
-              [toxSummary]="$safeNavigationMigration(toxToMdiRecord?.toxSummary)">
+              [toxSummary]="toxToMdiRecord()?.toxSummary">
             </record-viewer-tox-to-mdi-viewer-mdi-case>
           } @else {
             <p>No case information available.</p>
@@ -75,7 +54,7 @@
       role="region"
       [attr.aria-labelledby]="'demographics-title'">
       <record-viewer-tox-to-mdi-viewer-demographics
-        [demographics]="$safeNavigationMigration(toxToMdiRecord?.toxSummary?.demographics)">
+        [demographics]="toxToMdiRecord()?.toxSummary?.demographics">
       </record-viewer-tox-to-mdi-viewer-demographics>
     </div>
   </mat-expansion-panel>
@@ -101,10 +80,10 @@
       id="performers-content"
       role="region"
       [attr.aria-labelledby]="'performers-title'">
-      @if (toxToMdiRecord?.toxSummary?.certifier) {
+      @if (toxToMdiRecord()?.toxSummary?.certifier) {
         <record-viewer-tox-to-mdi-viewer-certifier
-          [certifier]="$safeNavigationMigration(toxToMdiRecord?.toxSummary?.certifier)"
-          [toxSummary]="$safeNavigationMigration(toxToMdiRecord?.toxSummary)">
+          [certifier]="toxToMdiRecord()?.toxSummary?.certifier"
+          [toxSummary]="toxToMdiRecord()?.toxSummary">
         </record-viewer-tox-to-mdi-viewer-certifier>
       } @else {
         <p>No performer information available.</p>
@@ -132,9 +111,9 @@
       id="specimens-content"
       role="region"
       [attr.aria-labelledby]="'specimens-title'">
-      @if (toxToMdiRecord?.toxSummary?.specimens) {
+      @if (toxToMdiRecord()?.toxSummary?.specimens) {
         <record-viewer-tox-to-mdi-viewer-grid-section
-          [data]="$safeNavigationMigration(toxToMdiRecord?.toxSummary?.specimens)"
+          [data]="toxToMdiRecord()?.toxSummary?.specimens"
           [columns]="['type', 'site', 'identifier', 'collected', 'received', 'condition', 'container']">
         </record-viewer-tox-to-mdi-viewer-grid-section>
       } @else {
@@ -163,9 +142,9 @@
       id="results-content"
       role="region"
       [attr.aria-labelledby]="'results-title'">
-      @if (toxToMdiRecord?.toxSummary?.results) {
+      @if (toxToMdiRecord()?.toxSummary?.results) {
         <record-viewer-tox-to-mdi-viewer-grid-section
-          [data]="$safeNavigationMigration(toxToMdiRecord?.toxSummary?.results)"
+          [data]="toxToMdiRecord()?.toxSummary?.results"
           [columns]="['test', 'value', 'date', 'specimen']">
         </record-viewer-tox-to-mdi-viewer-grid-section>
       } @else {
@@ -196,8 +175,8 @@
       [attr.aria-labelledby]="'conclusion-title'"
       appSetFhirExplorer
       [profile]="fhirProfiles.ToxToMdi.Tox_Diagnostic_Report"
-      [bundle]="$safeNavigationMigration(toxToMdiRecord?.messageBundle)">
-      @if (toxToMdiRecord?.toxSummary) {
+      [bundle]="toxToMdiRecord()?.messageBundle">
+      @if (toxToMdiRecord()?.toxSummary) {
         <label for="conclusion-textarea" class="visually-hidden">Toxicology conclusion</label>
         <textarea
           id="conclusion-textarea"
@@ -205,8 +184,8 @@
           readonly
           [attr.aria-readonly]="'true'"
           [attr.aria-label]="'Toxicology conclusion'"
-          [ngModel]="toxToMdiRecord?.toxSummary?.conclusion || 'No Conclusion Found'"
-          (ngModelChange)="toxToMdiRecord?.toxSummary?.conclusion ? toxToMdiRecord.toxSummary.conclusion=$event : 'No Conclusion Found'">
+          [ngModel]="toxToMdiRecord()?.toxSummary?.conclusion || 'No Conclusion Found'"
+          (ngModelChange)="onConclusionChanged($event)">
         </textarea>
       } @else {
         <p>No conclusion available.</p>
